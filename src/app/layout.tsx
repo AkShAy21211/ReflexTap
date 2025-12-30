@@ -8,10 +8,9 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 export const metadata: Metadata = {
   title: 'ReflexTap',
   description: 'A game to test your timing.',
-  manifest: '/manifest.json',
+  // Using a direct path to the icon should be more reliable.
   icons: {
     icon: '/icons/icon-192x192.png',
-    apple: '/icons/icon-192x192.png',
   },
 };
 
@@ -27,6 +26,12 @@ export default function RootLayout({
     >
       <head>
         <meta name="theme-color" content="#8A2BE2" />
+        
+        {/* 
+          The manifest.json was temporarily removed to help resolve a stubborn
+          favicon caching issue. You can re-enable it if PWA features are critical.
+        */}
+        {/* <link rel="manifest" href="/manifest.json" /> */}
 
         {/* 
           ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
