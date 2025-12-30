@@ -11,6 +11,7 @@ const elementVariants = cva(
         idle: "bg-secondary hover:bg-secondary/80 cursor-pointer",
         waiting: "bg-secondary animate-pulse cursor-pointer",
         ready: "bg-accent scale-110 shadow-accent/50 shadow-2xl cursor-pointer",
+        failure: "bg-destructive/50 cursor-not-allowed",
       },
     },
     defaultVariants: {
@@ -20,7 +21,7 @@ const elementVariants = cva(
 );
 
 interface InteractiveElementProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof elementVariants> {
-  gameState: 'idle' | 'waiting' | 'ready';
+  gameState: 'idle' | 'waiting' | 'ready' | 'failure';
   children: React.ReactNode;
 }
 

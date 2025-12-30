@@ -1,8 +1,8 @@
-
-import { RefreshCw, Play, Film, Loader } from 'lucide-react';
+import { RefreshCw, Play, Film, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdPlaceholder from '../AdPlaceholder';
+import type { RewardedAdState } from '@/hooks/use-rewarded-ad';
 
 type GameOverScreenProps = {
   /** AI-generated feedback for near-misses, or null. */
@@ -13,33 +13,57 @@ type GameOverScreenProps = {
   bestScore: number;
   /** Function to call when the player wants to restart the game from zero. */
   onRestart: () => void;
-  /** Function to call when the player wants to resume from their last score after watching an ad. */
+  /** Function to call to show the rewarded ad. */
   onResume: () => void;
-  /** True if the ad simulation is currently running. */
-  isAdPlaying: boolean;
+  /** The current state of the rewarded ad. */
+  adState: RewardedAdState;
+  /** A message if there was an error with the ad. */
+  adError: string | null;
 };
+
+/**
+ * Renders the appropriate button text and state for the resume button based on the ad state.
+ */
+const ResumeButtonContent = ({ adState, adError }: { adState: RewardedAdState; adError: string | null }) => {
+  switch (adState) {
+    case 'loading':
+      return (
+        <>
+          <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+          Loading Ad...
+        </>
+      );
+    case 'loaded':
+      return (
+        <>
+          <Play className="mr-2 h-6 w-6" />
+          Watch Ad to Resume
+        </>
+      );
+    case 'error':
+      return (
+         <>
+          <AlertCircle className="mr-2 h-6 w-6" />
+          {adError || 'Ad Not Available'}
+        </>
+      );
+    default: // 'idle' or 'rewarded'
+      return (
+        <>
+          <Film className="mr-2 h-6 w-6" />
+          Watch Ad to Resume
+        </>
+      );
+  }
+};
+
 
 /**
  * The screen displayed when the game ends. It shows the final score, feedback,
  * and provides options to restart or resume the game. It now also handles a
  * state for when an ad is "playing".
  */
-export default function GameOverScreen({ feedback, score, bestScore, onRestart, onResume, isAdPlaying }: GameOverScreenProps) {
-  
-  if (isAdPlaying) {
-    return (
-        <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 border-primary/50">
-            <CardHeader>
-                <CardTitle className="text-3xl font-bold tracking-tighter">Ad Loading...</CardTitle>
-                <CardDescription>Your game will resume shortly.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center space-y-4 p-8">
-                <Loader className="h-12 w-12 text-primary animate-spin" />
-                <p className="text-muted-foreground">Playing a rewarded video</p>
-            </CardContent>
-        </Card>
-    );
-  }
+export default function GameOverScreen({ feedback, score, bestScore, onRestart, onResume, adState, adError }: GameOverScreenProps) {
   
   return (
     <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 animate-shake border-destructive/50">
@@ -56,9 +80,13 @@ export default function GameOverScreen({ feedback, score, bestScore, onRestart, 
         
         {/* Only show the "Resume" button if the player scored at least one point. */}
         {score > 0 && (
-          <Button onClick={onResume} size="lg" className="w-full text-lg py-8 bg-green-600 hover:bg-green-700 font-bold">
-            <Film className="mr-2 h-6 w-6" />
-            Watch Ad to Resume
+          <Button 
+            onClick={onResume} 
+            size="lg" 
+            className="w-full text-lg py-8 bg-green-600 hover:bg-green-700 font-bold disabled:bg-green-600/50"
+            disabled={adState === 'loading' || adState === 'error'}
+          >
+            <ResumeButtonContent adState={adState} adError={adError} />
           </Button>
         )}
 
