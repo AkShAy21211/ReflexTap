@@ -70,6 +70,7 @@ export default function GameContainer() {
 
     // Emotional design choice: Provide near-miss feedback using GenAI
     if (nearMissCloseness !== null && nearMissCloseness > 0) {
+      setFeedback("Almost!"); // Optimistic UI
       try {
         const result = await generateNearMissFeedback({ closeness: nearMissCloseness });
         setFeedback(result.feedback);
@@ -130,6 +131,7 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
+      case 'failure':
         handleRetry();
         break;
       case 'waiting':
@@ -145,9 +147,6 @@ export default function GameContainer() {
         // Game logic: Success! Tapped within the window.
         handleSuccess();
         break;
-      case 'failure':
-        handleRetry();
-        break;
     }
   };
 
@@ -161,13 +160,13 @@ export default function GameContainer() {
   };
 
   if (!isMounted) {
-    return <div className="h-96 w-full flex items-center justify-center"><p className="animate-pulse">Loading Game...</p></div>;
+    return <div className="h-96 w-full flex items-center justify-center"><p className="animate-pulse font-medium text-lg">Loading Game...</p></div>;
   }
   
   return (
     <div className="flex flex-col items-center justify-between w-full h-full max-w-lg p-4 space-y-8 flex-grow">
-      <div className="flex justify-between items-start w-full">
-        <h1 className="text-4xl font-bold text-primary">ReflexTap</h1>
+      <div className="flex justify-between items-center w-full">
+        <h1 className="text-4xl sm:text-5xl font-bold text-primary tracking-tighter">ReflexTap</h1>
         <SoundToggle isMuted={isMuted} onToggle={handleMuteToggle} />
       </div>
 

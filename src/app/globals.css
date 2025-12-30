@@ -4,48 +4,48 @@
 
 @layer base {
   :root {
-    --background: 240 0% 13%; /* #222222 */
+    --background: 240 0% 10%; /* #1a1a1a */
     --foreground: 0 0% 98%; /* #fafafa */
-    --card: 240 0% 13%;
+    --card: 240 0% 12%; /* #1f1f1f */
     --card-foreground: 0 0% 98%;
-    --popover: 240 0% 13%;
+    --popover: 240 0% 10%;
     --popover-foreground: 0 0% 98%;
-    --primary: 285 86% 37%; /* #A020F0 */
+    --primary: 262 80% 58%; /* #8A2BE2 - BlueViolet */
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 20%;
+    --secondary: 0 0% 15%; /* #262626 */
     --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 20%;
+    --muted: 0 0% 15%;
     --muted-foreground: 0 0% 63.9%;
-    --accent: 183 100% 74%; /* #7DF9FF */
-    --accent-foreground: 0 0% 9%;
+    --accent: 48 96% 58%; /* #FFC72C - Gold */
+    --accent-foreground: 240 0% 9%; /* #171717 */
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 183 100% 74%;
-    --radius: 0.5rem;
+    --ring: 48 96% 58%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 240 0% 13%; /* #222222 */
+    --background: 240 0% 10%; /* #1a1a1a */
     --foreground: 0 0% 98%; /* #fafafa */
-    --card: 240 0% 13%;
+    --card: 240 0% 12%; /* #1f1f1f */
     --card-foreground: 0 0% 98%;
-    --popover: 240 0% 13%;
+    --popover: 240 0% 10%;
     --popover-foreground: 0 0% 98%;
-    --primary: 285 86% 37%; /* #A020F0 */
+    --primary: 262 80% 58%; /* #8A2BE2 - BlueViolet */
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 20%;
+    --secondary: 0 0% 15%; /* #262626 */
     --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 20%;
+    --muted: 0 0% 15%;
     --muted-foreground: 0 0% 63.9%;
-    --accent: 183 100% 74%; /* #7DF9FF */
-    --accent-foreground: 0 0% 9%;
+    --accent: 48 96% 58%; /* #FFC72C - Gold */
+    --accent-foreground: 240 0% 9%; /* #171717 */
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 183 100% 74%;
+    --ring: 48 96% 58%;
   }
 }
 

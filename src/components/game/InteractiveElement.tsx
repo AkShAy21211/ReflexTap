@@ -26,8 +26,8 @@ interface InteractiveElementProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 export default function InteractiveElement({ gameState, className, children, ...props }: InteractiveElementProps) {  
   return (
-    <button className={cn(elementVariants({ gameState }), className)} {...props}>
-      <span className="text-2xl font-bold text-center text-accent-foreground">
+    <button className={cn(elementVariants({ gameState }), "font-bold tracking-widest", className)} {...props}>
+      <span className="text-3xl font-bold text-center text-accent-foreground">
         {children}
       </span>
     </button>
