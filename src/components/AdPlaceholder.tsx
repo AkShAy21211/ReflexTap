@@ -18,23 +18,19 @@ export default function AdPlaceholder({ className }: AdPlaceholderProps) {
         className
       )}
     >
-      {/*
-        ** STEP 2: PASTE YOUR AD UNIT CODE HERE **
-        In a real application, the AdSense ad unit code would be rendered here.
-        This is a placeholder for demonstration and layout purposes.
-        You would get this code from your AdSense account after creating an ad unit.
-        
-        It will look something like this:
-        <ins class="adsbygoogle"
-             style="display:block"
-             data-ad-client="ca-pub-your-id"
-             data-ad-slot="your-slot-id"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>
-             (adsbygoogle = window.adsbygoogle || []).push({});
-        </script>
-      */}
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
+     crossOrigin="anonymous"></script>
+<ins className="adsbygoogle"
+     style={{
+      display:"block"
+     }}
+     data-ad-client="ca-pub-4305747099335984"
+     data-ad-slot="1365875293"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
       <p>Ad Placeholder</p>
     </div>
   );

@@ -20,6 +20,9 @@ const MAX_WAIT_MS = 3000;
 const SUCCESS_WINDOW_MS = 250;
 /** The time window before the 'ready' state where a tap is considered a "near miss", in milliseconds. */
 const NEAR_MISS_WINDOW_MS = 300;
+/** How long to simulate an ad playing for, in milliseconds. */
+const AD_SIMULATION_DURATION_MS = 3000;
+
 
 /**
  * Represents the different states of the game logic.
@@ -27,8 +30,9 @@ const NEAR_MISS_WINDOW_MS = 300;
  * - `waiting`: The player has started, and the game is waiting for a random time before becoming ready.
  * - `ready`: The game is ready for the player to tap.
  * - `failure`: The player has tapped too early, too late, or missed the tap window.
+ * - `ad-playing`: The user has opted to "watch an ad" to resume their game.
  */
-type GameState = 'idle' | 'waiting' | 'ready' | 'failure';
+type GameState = 'idle' | 'waiting' | 'ready' | 'failure' | 'ad-playing';
 
 /**
  * The main component that orchestrates the entire reflex game. It manages game state,
@@ -89,6 +93,7 @@ export default function GameContainer() {
    * @param {number | null} nearMissCloseness - A value from 0 to 1 indicating how close the player was to a successful tap. If null, it was not a near miss.
    */
   const handleFailure = useCallback(async (nearMissCloseness: number | null) => {
+    if (gameState === 'failure') return; // Prevent multiple failure calls
     if (!isMuted) playFailure();
     setGameState('failure');
     setLastStreak(currentStreak);
@@ -120,7 +125,7 @@ export default function GameContainer() {
         setFeedback(null); // No feedback for clear misses or slow taps.
     }
 
-  }, [isMuted, playFailure, toast, currentStreak, isMounted]);
+  }, [isMuted, playFailure, toast, currentStreak, isMounted, gameState]);
   
   /**
    * Starts a new round of the game. Sets a random timeout for the 'ready' state.
@@ -174,24 +179,32 @@ export default function GameContainer() {
   };
 
   /**
-   * Resumes the game from the last score after a simulated ad.
+   * Simulates watching an ad and then resumes the game from the last score.
    */
   const handleResume = () => {
-    // In a real app, you would show an ad here.
-    if (!isMuted) playResume();
-    toast({
-        title: "Ad Finished",
-        description: "Your game will now resume.",
-    });
-
-    const storedLastStreak = localStorage.getItem('lastStreak');
-    const streakToResume = storedLastStreak ? parseInt(storedLastStreak, 10) : lastStreak;
+    setGameState('ad-playing'); // Switch to ad state
     
-    setCurrentStreak(streakToResume);
+    // In a real app, you would trigger the ad SDK here.
+    // We simulate the ad playing with a timeout.
     setTimeout(() => {
-        startGame();
-    }, 500); // Small delay to let the user process the toast message.
+      if (!isMuted) playResume();
+      toast({
+          title: "Ad Finished",
+          description: "Your game will now resume.",
+      });
+
+      const storedLastStreak = localStorage.getItem('lastStreak');
+      const streakToResume = storedLastStreak ? parseInt(storedLastStreak, 10) : lastStreak;
+      
+      setCurrentStreak(streakToResume);
+      
+      // Short delay before starting the next round to let the user get ready.
+      setTimeout(() => {
+          startGame();
+      }, 500);
+    }, AD_SIMULATION_DURATION_MS);
   };
+
 
   /**
    * The main interaction handler for the game, triggered by tapping the central element.
@@ -204,6 +217,7 @@ export default function GameContainer() {
         handleRestart(); // Start the game for the first time.
         break;
       case 'failure':
+      case 'ad-playing':
         // Clicks on the game over screen are handled by its own buttons, so do nothing here.
         break;
       case 'waiting':
@@ -250,13 +264,14 @@ export default function GameContainer() {
       <ScoreDisplay currentStreak={currentStreak} bestStreak={bestStreak} />
 
       <div className="flex-grow flex items-center justify-center w-full">
-        {gameState === 'failure' ? (
+        {gameState === 'failure' || gameState === 'ad-playing' ? (
           <GameOverScreen
             feedback={feedback}
             score={lastStreak}
             bestScore={bestStreak}
             onRestart={handleRestart}
             onResume={handleResume}
+            isAdPlaying={gameState === 'ad-playing'}
           />
         ) : (
           <InteractiveElement gameState={gameState} onClick={handleTap}>

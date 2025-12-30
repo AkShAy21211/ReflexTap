@@ -1,5 +1,5 @@
 
-import { RefreshCw, Play, Film } from 'lucide-react';
+import { RefreshCw, Play, Film, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdPlaceholder from '../AdPlaceholder';
@@ -15,13 +15,32 @@ type GameOverScreenProps = {
   onRestart: () => void;
   /** Function to call when the player wants to resume from their last score after watching an ad. */
   onResume: () => void;
+  /** True if the ad simulation is currently running. */
+  isAdPlaying: boolean;
 };
 
 /**
  * The screen displayed when the game ends. It shows the final score, feedback,
- * and provides options to restart or resume the game.
+ * and provides options to restart or resume the game. It now also handles a
+ * state for when an ad is "playing".
  */
-export default function GameOverScreen({ feedback, score, bestScore, onRestart, onResume }: GameOverScreenProps) {
+export default function GameOverScreen({ feedback, score, bestScore, onRestart, onResume, isAdPlaying }: GameOverScreenProps) {
+  
+  if (isAdPlaying) {
+    return (
+        <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 border-primary/50">
+            <CardHeader>
+                <CardTitle className="text-3xl font-bold tracking-tighter">Ad Loading...</CardTitle>
+                <CardDescription>Your game will resume shortly.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center space-y-4 p-8">
+                <Loader className="h-12 w-12 text-primary animate-spin" />
+                <p className="text-muted-foreground">Playing a rewarded video</p>
+            </CardContent>
+        </Card>
+    );
+  }
+  
   return (
     <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 animate-shake border-destructive/50">
       <CardHeader>
