@@ -7,10 +7,10 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 
 export const metadata: Metadata = {
   title: 'ReflexTap',
-  description: 'A reflex game to test your timing.',
+  description: 'A game to test your timing.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/icons/logo.png',
+    icon: '/icons/icon-192x192.png',
     apple: '/icons/icon-192x192.png',
   },
 };
@@ -28,17 +28,17 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#8A2BE2" />
 
-        {/* Google AdSense Site Verification */}
+        {/* 
+          ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
+          1. In your AdSense account, find your "Site" code. It will be a script tag.
+          2. It will look like this:
+             <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUBLISHER_ID" crossorigin="anonymous"></script>
+          3. Paste that entire script tag right below this comment.
+        */}
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
           crossOrigin="anonymous"
-        />
-
-        {/* Apple Touch Icon */}
-        <link
-          rel="apple-touch-icon"
-          href="/icons/icon-192x192.png"
         />
       </head>
 
