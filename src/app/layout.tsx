@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'ReflexTap',
   description: 'An addictive reflex game to test your timing.',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/logo.png',
+  }
 };
 
 export default function RootLayout({
@@ -27,13 +30,12 @@ export default function RootLayout({
           3. Replace 'ca-pub-your-id' with your actual Publisher ID.
         */}
         
-        <script
+        {/* <script
           async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-your-id"
           crossOrigin="anonymous"
-        ></script>
+        ></script> */}
         
-        <link rel="icon" href="/logo.png" type="image/png" sizes="any" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
       </head>
       <body className="font-sans antialiased">
