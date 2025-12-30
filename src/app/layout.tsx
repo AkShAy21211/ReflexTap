@@ -8,7 +8,6 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 export const metadata: Metadata = {
   title: 'ReflexTap',
   description: 'A game to test your timing.',
-  // Using a direct path to the icon should be more reliable.
   icons: {
     icon: '/icons/icon-192x192.png',
   },

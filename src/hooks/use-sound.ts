@@ -38,15 +38,19 @@ export function useSound() {
     };
   }, []);
 
+  const startAudioContext = async () => {
+    if (Tone.context.state !== 'running') {
+      await Tone.start();
+    }
+  };
+
   /**
    * Plays a quick, pleasant tone for a successful tap.
    * This is an emotional design choice to create a satisfying dopamine hit.
    */
-  const playSuccess = useCallback(() => {
+  const playSuccess = useCallback(async () => {
+    await startAudioContext();
     if (synths) {
-      if (Tone.context.state !== 'running') {
-        Tone.start(); // Required to start audio context in some browsers.
-      }
       synths.success.triggerAttackRelease('C5', '8n');
     }
   }, [synths]);
@@ -55,11 +59,9 @@ export function useSound() {
    * Plays a short, dissonant buzz for failure.
    * This enhances the 'near-miss' feeling and provides clear negative feedback.
    */
-  const playFailure = useCallback(() => {
+  const playFailure = useCallback(async () => {
+    await startAudioContext();
     if (synths) {
-      if (Tone.context.state !== 'running') {
-        Tone.start();
-      }
       synths.failure.triggerAttackRelease('C3', '8n');
     }
   }, [synths]);
