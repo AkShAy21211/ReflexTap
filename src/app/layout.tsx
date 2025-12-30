@@ -26,13 +26,13 @@ export default function RootLayout({
           2. Uncomment the script below.
           3. Replace 'ca-pub-your-id' with your actual Publisher ID.
         */}
-        {/*
+        
         <script
           async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-your-id"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
           crossOrigin="anonymous"
         ></script>
-        */}
+        
         <link rel="icon" href="/logo.png" type="image/png" sizes="any" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
       </head>
