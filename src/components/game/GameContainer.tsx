@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { generateNearMissFeedback } from '@/ai/flows/near-miss-feedback';
 import { useSound } from '@/hooks/use-sound';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 import ScoreDisplay from './ScoreDisplay';
 import SoundToggle from './SoundToggle';
@@ -51,6 +52,7 @@ const DIFFICULTY_SETTINGS: Record<
  * - `failure`: The player has tapped too early, too late, or missed the tap window.
  */
 type GameState = 'idle' | 'waiting' | 'ready' | 'failure';
+type StreakTier = 'none' | 'low' | 'medium' | 'high';
 
 /**
  * The main component that orchestrates the entire reflex game. It manages game state,
@@ -228,10 +230,8 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
-        handleRestart(); // Start the game for the first time.
-        break;
       case 'failure':
-        // Clicks on the game over screen are handled by its own buttons, so do nothing here.
+        handleRestart(); // Start the game for the first time or after a failure.
         break;
       case 'waiting':
         // Tapped too early.
@@ -259,6 +259,7 @@ export default function GameContainer() {
   const getButtonText = () => {
     switch (gameState) {
       case 'idle':
+      case 'failure':
         return 'START';
       case 'waiting':
         return '...';
@@ -269,53 +270,75 @@ export default function GameContainer() {
     }
   };
 
+  const getStreakTier = (): StreakTier => {
+    if (gameState !== 'waiting' && gameState !== 'ready') return 'none';
+    if (currentStreak > 15) return 'high';
+    if (currentStreak > 7) return 'medium';
+    if (currentStreak > 2) return 'low';
+    return 'none';
+  };
+  
+  const streakTier = getStreakTier();
+
   // Avoid rendering until the component is mounted to prevent hydration mismatches with localStorage.
   if (!isMounted) {
     return (
-      <div className="flex h-96 w-full items-center justify-center">
+      <main className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <p className="animate-pulse font-medium text-lg">Loading Game...</p>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="flex h-full w-full max-w-lg flex-grow flex-col items-center justify-between space-y-8 p-4">
-      <div className="flex w-full items-center justify-between">
-        <h1 className="text-4xl font-bold tracking-tighter text-primary sm:text-5xl">
-          ReflexTap
-        </h1>
-        <SoundToggle isMuted={isMuted} onToggle={handleMuteToggle} />
-      </div>
+    <main
+      className={cn(
+        'flex min-h-screen flex-col items-center p-4 sm:p-8 overflow-hidden transition-colors duration-1000',
+        {
+          'bg-background': streakTier === 'none',
+          'bg-gradient-radial from-primary/10 to-background': streakTier === 'low',
+          'bg-gradient-radial from-primary/20 to-background': streakTier === 'medium',
+          'bg-gradient-radial from-accent/20 via-primary/10 to-background': streakTier === 'high',
+        }
+      )}
+    >
+      <div className="flex h-full w-full max-w-lg flex-grow flex-col items-center justify-between space-y-8 p-4 z-10">
+        <div className="flex w-full items-center justify-between">
+          <h1 className="text-4xl font-bold tracking-tighter text-primary sm:text-5xl">
+            ReflexTap
+          </h1>
+          <SoundToggle isMuted={isMuted} onToggle={handleMuteToggle} />
+        </div>
 
-      <ScoreDisplay currentStreak={currentStreak} bestStreak={bestStreak} />
+        <ScoreDisplay currentStreak={currentStreak} bestStreak={bestStreak} />
 
-      <div className="flex w-full flex-grow items-center justify-center">
-        {gameState === 'failure' ? (
-          <GameOverScreen
-            feedback={feedback}
-            score={lastStreak}
-            bestScore={bestStreak}
-            onRestart={handleRestart}
-          />
-        ) : (
-          <InteractiveElement
-            gameState={gameState}
-            onClick={handleTap}
-            streak={currentStreak}
-          >
-            {getButtonText()}
-          </InteractiveElement>
-        )}
-      </div>
+        <div className="flex w-full flex-grow items-center justify-center">
+          {gameState === 'failure' ? (
+            <GameOverScreen
+              feedback={feedback}
+              score={lastStreak}
+              bestScore={bestStreak}
+              onRestart={handleRestart}
+            />
+          ) : (
+            <InteractiveElement
+              gameState={gameState}
+              onClick={handleTap}
+              streak={currentStreak}
+            >
+              {getButtonText()}
+            </InteractiveElement>
+          )}
+        </div>
 
-      <div className="h-16">
-        {gameState === 'idle' || gameState === 'failure' ? (
-          <DifficultySelector
-            currentDifficulty={difficulty}
-            onDifficultyChange={handleDifficultyChange}
-          />
-        ) : null}
+        <div className="h-16">
+          {gameState === 'idle' || gameState === 'failure' ? (
+            <DifficultySelector
+              currentDifficulty={difficulty}
+              onDifficultyChange={handleDifficultyChange}
+            />
+          ) : null}
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

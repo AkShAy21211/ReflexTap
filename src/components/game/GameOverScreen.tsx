@@ -22,7 +22,7 @@ type GameOverScreenProps = {
 export default function GameOverScreen({ feedback, score, bestScore, onRestart }: GameOverScreenProps) {
   
   return (
-    <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 animate-shake border-destructive/50">
+    <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 animate-shake border-destructive/50 bg-card/80 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="text-5xl font-bold tracking-tighter">Game Over</CardTitle>
         <CardDescription>Your final score was {score}.</CardDescription>

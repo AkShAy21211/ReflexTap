@@ -11,7 +11,7 @@ const elementVariants = cva(
         idle: "bg-secondary hover:bg-secondary/80 cursor-pointer",
         waiting: "bg-secondary cursor-pointer", // Pulse animation is now handled via style prop
         ready: "bg-accent scale-110 shadow-accent/50 shadow-2xl cursor-pointer",
-        failure: "bg-destructive/50 cursor-not-allowed",
+        failure: "bg-destructive/50 cursor-pointer",
       },
     },
     defaultVariants: {
