@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -8,6 +9,7 @@ export function useSound() {
   const [synths, setSynths] = useState<{
     success: Tone.Synth;
     failure: Tone.Synth;
+    resume: Tone.Synth;
   } | null>(null);
 
   useEffect(() => {
@@ -22,13 +24,19 @@ export function useSound() {
       oscillator: { type: 'square' },
       envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.1 },
     }).toDestination();
+    
+    const resumeSynth = new Tone.PolySynth(Tone.Synth, {
+      envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 0.5 },
+    }).toDestination();
 
-    setSynths({ success: successSynth, failure: failureSynth });
+
+    setSynths({ success: successSynth, failure: failureSynth, resume: resumeSynth });
 
     return () => {
       // Clean up synths on unmount
       successSynth.dispose();
       failureSynth.dispose();
+      resumeSynth.dispose();
     };
   }, []);
 
@@ -51,6 +59,17 @@ export function useSound() {
       synths.failure.triggerAttackRelease('C3', '8n');
     }
   }, [synths]);
+  
+  // A hopeful, ascending chime for resuming the game.
+  const playResume = useCallback(() => {
+    if (synths) {
+      if (Tone.context.state !== 'running') {
+        Tone.start();
+      }
+      const now = Tone.now();
+      synths.resume.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now);
+    }
+  }, [synths]);
 
-  return { playSuccess, playFailure };
+  return { playSuccess, playFailure, playResume };
 }

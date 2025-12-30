@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -21,12 +22,13 @@ type GameState = 'idle' | 'waiting' | 'ready' | 'failure';
 export default function GameContainer() {
   const [gameState, setGameState] = useState<GameState>('idle');
   const [currentStreak, setCurrentStreak] = useState(0);
+  const [lastStreak, setLastStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   
-  const { playSuccess, playFailure } = useSound();
+  const { playSuccess, playFailure, playResume } = useSound();
   const { toast } = useToast();
 
   const gameLoopTimeoutRef = useRef<NodeJS.Timeout>();
@@ -65,6 +67,11 @@ export default function GameContainer() {
   const handleFailure = useCallback(async (nearMissCloseness: number | null) => {
     if (!isMuted) playFailure();
     setGameState('failure');
+    setLastStreak(currentStreak);
+    if (isMounted) {
+      localStorage.setItem('lastStreak', currentStreak.toString());
+    }
+
     if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
     if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
 
@@ -87,7 +94,7 @@ export default function GameContainer() {
         setFeedback(null); // No feedback for clear misses
     }
 
-  }, [isMuted, playFailure, toast]);
+  }, [isMuted, playFailure, toast, currentStreak, isMounted]);
   
   const startGame = useCallback(() => {
     setFeedback(null);
@@ -122,17 +129,41 @@ export default function GameContainer() {
     startGame();
   }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
 
-  const handleRetry = () => {
+  const handleRestart = () => {
     setCurrentStreak(0);
+    setLastStreak(0);
+    if (isMounted) {
+        localStorage.removeItem('lastStreak');
+    }
     startGame();
+  };
+
+  const handleResume = () => {
+    // In a real app, you would show an ad here.
+    // For this demo, we'll just simulate it with a toast and a delay.
+    if (!isMuted) playResume();
+    toast({
+        title: "Ad Finished",
+        description: "Your game will now resume.",
+    });
+
+    const storedLastStreak = localStorage.getItem('lastStreak');
+    const streakToResume = storedLastStreak ? parseInt(storedLastStreak, 10) : lastStreak;
+    
+    setCurrentStreak(streakToResume);
+    setTimeout(() => {
+        startGame();
+    }, 500); // Small delay to let the user read the toast
   };
 
   const handleTap = () => {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
+        handleRestart();
+        break;
       case 'failure':
-        handleRetry();
+        // Clicks on the game over screen are handled by its buttons
         break;
       case 'waiting':
         // Game logic: Tapped too early.
@@ -176,9 +207,10 @@ export default function GameContainer() {
         {gameState === 'failure' ? (
           <GameOverScreen
             feedback={feedback}
-            score={currentStreak}
+            score={lastStreak}
             bestScore={bestStreak}
-            onRetry={handleRetry}
+            onRestart={handleRestart}
+            onResume={handleResume}
           />
         ) : (
           <InteractiveElement gameState={gameState} onClick={handleTap}>
