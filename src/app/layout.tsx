@@ -7,32 +7,41 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 
 export const metadata: Metadata = {
   title: 'ReflexTap',
-  description: 'An reflex game to test your timing.',
+  description: 'A reflex game to test your timing.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/logo.png',
-  }
+    icon: '/icons/logo.png',
+    apple: '/icons/icon-192x192.png',
+  },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} dark`}>
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable} dark`}
+    >
       <head>
         <meta name="theme-color" content="#8A2BE2" />
-        {/*
-          ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
-          1. From your AdSense account, get your site verification script tag.
-          2. It will look like: <script async src="..." data-ad-client="ca-pub-YOUR_ID" ...></script>
-          3. Paste that entire script tag right below this comment.
-        */}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
-     crossOrigin="anonymous"></script>
-        <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
+
+        {/* Google AdSense Site Verification */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
+          crossOrigin="anonymous"
+        />
+
+        {/* Apple Touch Icon */}
+        <link
+          rel="apple-touch-icon"
+          href="/icons/icon-192x192.png"
+        />
       </head>
+
       <body className="font-sans antialiased">
         <AnalyticsProvider>
           {children}
