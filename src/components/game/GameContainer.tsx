@@ -39,8 +39,8 @@ const DIFFICULTY_SETTINGS: Record<
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 150,
-    NEAR_MISS_WINDOW_MS: 200,
+    SUCCESS_WINDOW_MS: 200, // Adjusted from 150ms
+    NEAR_MISS_WINDOW_MS: 250, // Adjusted for consistency
   },
 };
 
@@ -166,7 +166,6 @@ export default function GameContainer() {
 
   /**
    * Starts a new round of the game. Sets a random timeout for the 'ready' state.
-   * The wait time decreases as the streak increases, making the game faster.
    */
   const startGame = useCallback(() => {
     setFeedback(null);
@@ -174,16 +173,8 @@ export default function GameContainer() {
     const { MIN_WAIT_MS, MAX_WAIT_MS, SUCCESS_WINDOW_MS } =
       DIFFICULTY_SETTINGS[difficulty];
 
-    // --- Engaging Element: Speed Increase ---
-    // Reduce the max wait time based on the current streak, capping at a 75% reduction.
-    // The speed only starts increasing after a streak of 2 to give players a chance to warm up.
-    const speedReduction =
-      currentStreak > 2 ? Math.min(0.75, (currentStreak - 2) * 0.025) : 0;
-    const dynamicMaxWait = MAX_WAIT_MS * (1 - speedReduction);
-    const dynamicMinWait = Math.max(200, MIN_WAIT_MS * (1 - speedReduction));
-
     const waitTime =
-      dynamicMinWait + Math.random() * (dynamicMaxWait - dynamicMinWait);
+      MIN_WAIT_MS + Math.random() * (MAX_WAIT_MS - MIN_WAIT_MS);
     timingRef.current.readyTimestamp = Date.now() + waitTime;
 
     gameLoopTimeoutRef.current = setTimeout(() => {
@@ -193,7 +184,7 @@ export default function GameContainer() {
         handleFailure(null); // Failure due to being too slow.
       }, SUCCESS_WINDOW_MS);
     }, waitTime);
-  }, [handleFailure, difficulty, currentStreak]);
+  }, [handleFailure, difficulty]);
 
   /**
    * Handles the game success logic when the player taps at the right time.
