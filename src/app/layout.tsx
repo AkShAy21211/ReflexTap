@@ -26,21 +26,15 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#8A2BE2" />
         <link rel="icon" href="/favicon.ico" />
-        <link rel="manifest" href="/manifest.json" /> 
+        <link rel="manifest" href="/manifest.json" />
 
-        {/* Google AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
-          crossOrigin="anonymous"
-        />
-   
         {/* 
-          The manifest.json was temporarily removed to help resolve a stubborn
-          favicon caching issue. You can re-enable it if PWA features are critical.
+          ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
+          1. Get your AdSense "Publisher ID" (e.g., ca-pub-XXXXXXXXXXXXXXXX).
+          2. In your AdSense dashboard, find the script tag for your site.
+          3. Paste the entire script tag below this comment.
         */}
 
-     
       </head>
 
       <body className="font-sans antialiased">
