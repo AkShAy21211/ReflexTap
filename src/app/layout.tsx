@@ -8,10 +8,9 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 export const metadata: Metadata = {
   title: 'ReflexTap',
   description: 'A game to test your timing.',
-  manifest: '/manifest.json',
+  // Using a direct path to the icon should be more reliable.
   icons: {
     icon: '/icons/icon-192x192.png',
-    apple: '/icons/apple-touch-icon.png',
   },
 };
 
@@ -27,13 +26,22 @@ export default function RootLayout({
     >
       <head>
         <meta name="theme-color" content="#8A2BE2" />
-        
-        {/* ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
-         1. From your AdSense account, copy your ad script tag. It looks like:
-            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUBLISHER_ID"
-            crossorigin="anonymous"></script>
-         2. Paste that script tag right here, below this comment.
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="manifest" href="/manifest.json" /> 
+
+        {/* Google AdSense */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
+          crossOrigin="anonymous"
+        />
+   
+        {/* 
+          The manifest.json was temporarily removed to help resolve a stubborn
+          favicon caching issue. You can re-enable it if PWA features are critical.
         */}
+
+     
       </head>
 
       <body className="font-sans antialiased">
