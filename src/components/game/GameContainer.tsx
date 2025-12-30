@@ -33,14 +33,14 @@ const DIFFICULTY_SETTINGS: Record<
   medium: {
     MIN_WAIT_MS: 1000,
     MAX_WAIT_MS: 3000,
-    SUCCESS_WINDOW_MS: 250,
-    NEAR_MISS_WINDOW_MS: 300,
+    SUCCESS_WINDOW_MS: 300,
+    NEAR_MISS_WINDOW_MS: 350,
   },
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 200, // Adjusted from 150ms
-    NEAR_MISS_WINDOW_MS: 250, // Adjusted for consistency
+    SUCCESS_WINDOW_MS: 250,
+    NEAR_MISS_WINDOW_MS: 300,
   },
 };
 
