@@ -27,14 +27,13 @@ export default function RootLayout({
     >
       <head>
         <meta name="theme-color" content="#8A2BE2" />
-        <link rel="icon" href="/favicon.ico" />
-
-        {/* Google AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
-          crossOrigin="anonymous"
-        />
+        
+        {/* ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
+         1. From your AdSense account, copy your ad script tag. It looks like:
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUBLISHER_ID"
+            crossorigin="anonymous"></script>
+         2. Paste that script tag right here, below this comment.
+        */}
       </head>
 
       <body className="font-sans antialiased">
