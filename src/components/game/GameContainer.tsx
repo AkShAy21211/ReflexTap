@@ -153,7 +153,7 @@ export default function GameContainer() {
       }
     }
     
-    // Immediately start the next round for that addictive "one more try" feeling.
+    // Immediately start the next round for that "one more try" feeling.
     startGame();
   }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
 

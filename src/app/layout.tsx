@@ -7,7 +7,7 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 
 export const metadata: Metadata = {
   title: 'ReflexTap',
-  description: 'An addictive reflex game to test your timing.',
+  description: 'An reflex game to test your timing.',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.png',

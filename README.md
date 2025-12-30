@@ -1,6 +1,6 @@
 # ReflexTap: The Ultimate Reflex Game
 
-Welcome to ReflexTap! This is a simple, addictive, and fun reflex-based game built to test your timing and concentration. The goal is to tap the screen at the exact moment the interactive element changes color. Succeed, and your streak grows; fail, and you have to start over.
+Welcome to ReflexTap! This is a simple, engaging, and fun reflex-based game built to test your timing and concentration. The goal is to tap the screen at the exact moment the interactive element changes color. Succeed, and your streak grows; fail, and you have to start over.
 
 This project was built with Next.js and demonstrates how to create a simple, polished web game complete with PWA support, AI-powered feedback, and monetization placeholders.
 
@@ -8,7 +8,7 @@ This project was built with Next.js and demonstrates how to create a simple, pol
 
 ## ✨ Features
 
-- **Simple & Addictive Gameplay**: Easy to learn, hard to master.
+- **Simple & Engaging Gameplay**: Easy to learn, hard to master.
 - **Progressive Web App (PWA)**: Installable on mobile and desktop devices for an app-like experience.
 - **Responsive Design**: Looks and plays great on any screen size.
 - **AI-Powered Feedback**: Uses Genkit to provide encouraging, dynamic feedback on near-misses.
