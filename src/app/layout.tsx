@@ -29,7 +29,8 @@ export default function RootLayout({
           2. It will look like: <script async src="..." data-ad-client="ca-pub-YOUR_ID" ...></script>
           3. Paste that entire script tag right below this comment.
         */}
-        
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
+     crossOrigin="anonymous"></script>
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
       </head>
       <body className="font-sans antialiased">

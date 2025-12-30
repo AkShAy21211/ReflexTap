@@ -21,7 +21,19 @@ export default function AdPlaceholder({ className }: AdPlaceholderProps) {
   return (
     <div className={cn("flex items-center justify-center h-60 w-full bg-secondary/30 border-2 border-dashed border-secondary rounded-lg", className)}>
       {/* Your AdSense ad unit code goes here. Replace the <p> tag below. */}
-      <p className="text-muted-foreground text-center">Ad Placeholder</p>
+      <ins className="adsbygoogle"
+     style={
+      {
+        display:"block"
+      }
+     }
+     data-ad-client="ca-pub-4305747099335984"
+     data-ad-slot="1365875293"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
     </div>
   );
 }
