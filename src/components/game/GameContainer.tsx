@@ -33,14 +33,14 @@ const DIFFICULTY_SETTINGS: Record<
   medium: {
     MIN_WAIT_MS: 1000,
     MAX_WAIT_MS: 3000,
-    SUCCESS_WINDOW_MS: 320,
-    NEAR_MISS_WINDOW_MS: 380,
+    SUCCESS_WINDOW_MS: 350, // Adjusted from 320
+    NEAR_MISS_WINDOW_MS: 410, // Adjusted from 380
   },
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 280,
-    NEAR_MISS_WINDOW_MS: 340,
+    SUCCESS_WINDOW_MS: 300, // Adjusted from 280
+    NEAR_MISS_WINDOW_MS: 360, // Adjusted from 340
   },
 };
 
@@ -223,10 +223,8 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
-        handleRestart(); // Start the game for the first time or after a failure.
-        break;
       case 'failure':
-        handleRestart();
+        handleRestart(); // Start the game for the first time or after a failure.
         break;
       case 'waiting':
         // Tapped too early.
