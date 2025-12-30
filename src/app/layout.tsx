@@ -24,17 +24,11 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#8A2BE2" />
         {/*
-          ** HOW TO ADD GOOGLE ADSENSE **
-          1. Get your Publisher ID from your AdSense account.
-          2. Uncomment the script below.
-          3. Replace 'ca-pub-your-id' with your actual Publisher ID.
+          ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
+          1. From your AdSense account, get your site verification script tag.
+          2. It will look like: <script async src="..." data-ad-client="ca-pub-YOUR_ID" ...></script>
+          3. Paste that entire script tag right below this comment.
         */}
-        
-        {/* <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-your-id"
-          crossOrigin="anonymous"
-        ></script> */}
         
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
       </head>

@@ -85,19 +85,34 @@ Once these icons are in place, browsers will be able to show your app's logo whe
 
 ##  Monetization with Google AdSense
 
-This project is set up with placeholders to make adding Google AdSense straightforward.
+This project is set up with placeholders to make adding Google AdSense straightforward. There are two parts to adding ads to your site.
 
-### How to Connect Your AdSense Account
+### Part 1: Add the AdSense Script to Your App
+
+This script connects your site to your AdSense account and must be placed in the `<head>` of your website.
 
 1.  **Get an AdSense Account**: If you don't have one, sign up for [Google AdSense](https://www.google.com/adsense/start/). Once approved, Google will provide you with a unique **Publisher ID** (e.g., `ca-pub-XXXXXXXXXXXXXXXX`).
 
-2.  **Add the AdSense Script to Your App**:
-    - Open the file `src/app/layout.tsx`.
-    - Find the comment block in the `<head>` section that says `** HOW TO ADD GOOGLE ADSENSE **`.
-    - Paste the script tag provided by AdSense and replace `'ca-pub-your-id'` with your actual Publisher ID.
+2.  **Find the Script Tag**: In your AdSense dashboard, AdSense will provide a script tag for you to place on your site. It will look like this:
+    ```html
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUBLISHER_ID"
+     crossorigin="anonymous"></script>
+    ```
 
-3.  **Place Your Ad Unit Code**:
-    - The "Game Over" screen includes an ad placeholder. Open the file `src/components/AdPlaceholder.tsx`.
-    - Inside this component, you'll find a comment `<!-- Your AdSense ad unit code will go here -->`.
-    - In your AdSense account, create a new **Display Ad unit**. AdSense will give you a code snippet that looks like `<ins class="adsbygoogle">...`.
-    - Paste this snippet into the `AdPlaceholder.tsx` component, replacing the placeholder paragraph.
+3.  **Add the Script to Your Layout**:
+    - Open the file `src/app/layout.tsx`.
+    - Find the comment block in the `<head>` section that says `** HOW TO ADD GOOGLE ADSENSE (PART 1) **`.
+    - Paste the entire script tag you got from AdSense in that location.
+
+### Part 2: Place Your Ad Unit Code
+
+This snippet is for the actual ad you want to display. The "Game Over" screen includes a placeholder for this.
+
+1.  **Create an Ad Unit**: In your AdSense account, navigate to the "Ads" section and create a new **Display Ad unit**. Give it a name (e.g., "ReflexTap Game Over Ad").
+
+2.  **Get the Ad Code**: AdSense will provide a code snippet for your ad unit. It will start with `<ins class="adsbygoogle">...`.
+
+3.  **Add the Ad Code to the Placeholder**:
+    - Open the file `src/components/AdPlaceholder.tsx`.
+    - Find the comment that says `Your AdSense ad unit code goes here. Replace the <p> tag below.`.
+    - **Replace** the entire `<p>Ad Placeholder</p>` line with the ad unit code you just copied from AdSense.
