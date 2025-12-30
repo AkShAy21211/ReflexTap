@@ -223,8 +223,10 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
-      case 'failure':
         handleRestart(); // Start the game for the first time or after a failure.
+        break;
+      case 'failure':
+        handleRestart();
         break;
       case 'waiting':
         // Tapped too early.
