@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -9,13 +8,12 @@ import * as Tone from 'tone';
  * This hook initializes audio on the client side to avoid SSR issues and provides
  * functions to play sounds for different game events.
  * 
- * @returns An object containing functions to play success, failure, and resume sounds.
+ * @returns An object containing functions to play success and failure sounds.
  */
 export function useSound() {
   const [synths, setSynths] = useState<{
     success: Tone.Synth;
     failure: Tone.Synth;
-    resume: Tone.PolySynth;
   } | null>(null);
 
   useEffect(() => {
@@ -31,17 +29,12 @@ export function useSound() {
       envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.1 },
     }).toDestination();
     
-    const resumeSynth = new Tone.PolySynth(Tone.Synth, {
-      envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 0.5 },
-    }).toDestination();
-
-    setSynths({ success: successSynth, failure: failureSynth, resume: resumeSynth });
+    setSynths({ success: successSynth, failure: failureSynth });
 
     // Clean up synths on unmount to prevent memory leaks.
     return () => {
       successSynth.dispose();
       failureSynth.dispose();
-      resumeSynth.dispose();
     };
   }, []);
 
@@ -70,20 +63,6 @@ export function useSound() {
       synths.failure.triggerAttackRelease('C3', '8n');
     }
   }, [synths]);
-  
-  /**
-   * Plays a hopeful, ascending chime for resuming the game.
-   * This sound is designed to feel positive and rewarding.
-   */
-  const playResume = useCallback(() => {
-    if (synths) {
-      if (Tone.context.state !== 'running') {
-        Tone.start();
-      }
-      const now = Tone.now();
-      synths.resume.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now);
-    }
-  }, [synths]);
 
-  return { playSuccess, playFailure, playResume };
+  return { playSuccess, playFailure };
 }

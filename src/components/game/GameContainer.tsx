@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { generateNearMissFeedback } from '@/ai/flows/near-miss-feedback';
 import { useSound } from '@/hooks/use-sound';
 import { useToast } from "@/hooks/use-toast";
-import { useRewardedAd } from '@/hooks/use-rewarded-ad';
 
 import ScoreDisplay from './ScoreDisplay';
 import SoundToggle from './SoundToggle';
@@ -43,28 +42,8 @@ export default function GameContainer() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   
-  const { playSuccess, playFailure, playResume } = useSound();
+  const { playSuccess, playFailure } = useSound();
   const { toast } = useToast();
-
-  const onReward = useCallback(() => {
-    toast({
-        title: "Reward Granted!",
-        description: "Your game will now resume.",
-    });
-
-    const storedLastStreak = localStorage.getItem('lastStreak');
-    const streakToResume = storedLastStreak ? parseInt(storedLastStreak, 10) : lastStreak;
-    
-    setCurrentStreak(streakToResume);
-    if (!isMuted) playResume();
-      
-    setTimeout(() => {
-        startGame();
-    }, 500);
-  }, [lastStreak, playResume, startGame, toast, isMuted]);
-
-  const { adState, showAd, adError } = useRewardedAd({ onReward });
-
 
   // Refs to hold timeout IDs to ensure they can be cleared correctly across re-renders.
   const gameLoopTimeoutRef = useRef<NodeJS.Timeout>();
@@ -113,10 +92,6 @@ export default function GameContainer() {
     if (!isMuted) playFailure();
     setGameState('failure');
     setLastStreak(currentStreak);
-    if (isMounted) {
-      // Save the last streak to localStorage so it can be resumed.
-      localStorage.setItem('lastStreak', currentStreak.toString());
-    }
 
     // Clear any pending game timeouts.
     if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
@@ -141,7 +116,7 @@ export default function GameContainer() {
         setFeedback(null); // No feedback for clear misses or slow taps.
     }
 
-  }, [isMuted, playFailure, toast, currentStreak, isMounted, gameState]);
+  }, [isMuted, playFailure, toast, currentStreak, gameState]);
   
   /**
    * Starts a new round of the game. Sets a random timeout for the 'ready' state.
@@ -188,9 +163,6 @@ export default function GameContainer() {
   const handleRestart = () => {
     setCurrentStreak(0);
     setLastStreak(0);
-    if (isMounted) {
-        localStorage.removeItem('lastStreak');
-    }
     startGame();
   };
 
@@ -258,9 +230,6 @@ export default function GameContainer() {
             score={lastStreak}
             bestScore={bestStreak}
             onRestart={handleRestart}
-            onResume={showAd}
-            adState={adState}
-            adError={adError}
           />
         ) : (
           <InteractiveElement gameState={gameState} onClick={handleTap}>

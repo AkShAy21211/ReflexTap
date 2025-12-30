@@ -7,6 +7,12 @@ type AdPlaceholderProps = {
 /**
  * A placeholder component for displaying ads. In a real-world scenario, this
  * component would contain the ad unit code from a service like Google AdSense.
+ * 
+ * ** HOW TO ADD YOUR AD UNIT **
+ * 1. In your AdSense account, create a new Display Ad unit.
+ * 2. AdSense will give you a code snippet that looks like `<ins class="adsbygoogle">...`.
+ * 3. Paste that snippet inside the `div` below, replacing the placeholder content.
+ * 
  * @param {AdPlaceholderProps} props - The component props.
  * @param {string} [props.className] - Optional additional CSS classes.
  */
@@ -18,19 +24,7 @@ export default function AdPlaceholder({ className }: AdPlaceholderProps) {
         className
       )}
     >
-      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
-     crossOrigin="anonymous"></script>
-<ins className="adsbygoogle"
-     style={{
-      display:"block"
-     }}
-     data-ad-client="ca-pub-4305747099335984"
-     data-ad-slot="1365875293"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script>
+      {/* Your AdSense ad unit code will go here */}
       <p>Ad Placeholder</p>
     </div>
   );
