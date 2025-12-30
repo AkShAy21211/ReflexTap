@@ -1,13 +1,22 @@
 // src/firebase/config.ts
 // ** IMPORTANT **
-// You must go to your Firebase project settings, find your web app's
-// configuration, and copy the "measurementId" into the placeholder below.
+// This file reads your Firebase configuration from environment variables.
+// You must create a `.env.local` file in the root of your project and add the following:
+//
+// NEXT_PUBLIC_FIREBASE_PROJECT_ID="..."
+// NEXT_PUBLIC_FIREBASE_APP_ID="..."
+// NEXT_PUBLIC_FIREBASE_API_KEY="..."
+// NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="..."
+// NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="..."
+// NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="..."
+// NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID="..." // <-- PASTE YOUR ID HERE
+
 export const firebaseConfig = {
-  "projectId": "studio-1354067669-31c6f",
-  "appId": "1:441183835716:web:6ee2b324fd037adc750e11",
-  "apiKey": "AIzaSyDRnMiFs3JPCWC-4XzMD-nwYnTGS_-e_2M",
-  "authDomain": "studio-1354067669-31c6f.firebaseapp.com",
-  "measurementId": "G-XXXXXXXXXX", // <-- PASTE YOUR ID HERE
-  "messagingSenderId": "441183835716",
-  "storageBucket": "studio-1354067669-31c6f.appspot.com"
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
