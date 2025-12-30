@@ -9,7 +9,7 @@ const elementVariants = cva(
     variants: {
       gameState: {
         idle: "bg-secondary hover:bg-secondary/80 cursor-pointer",
-        waiting: "bg-secondary animate-pulse cursor-pointer",
+        waiting: "bg-secondary cursor-pointer", // Pulse animation is now handled via style prop
         ready: "bg-accent scale-110 shadow-accent/50 shadow-2xl cursor-pointer",
         failure: "bg-destructive/50 cursor-not-allowed",
       },
@@ -22,12 +22,28 @@ const elementVariants = cva(
 
 interface InteractiveElementProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof elementVariants> {
   gameState: 'idle' | 'waiting' | 'ready' | 'failure';
+  streak?: number;
   children: React.ReactNode;
 }
 
-export default function InteractiveElement({ gameState, className, children, ...props }: InteractiveElementProps) {  
+export default function InteractiveElement({ gameState, className, children, streak = 0, ...props }: InteractiveElementProps) {  
+  // --- Engaging Element: Dynamic Pulse ---
+  // Calculate animation properties based on streak.
+  // The pulse gets faster as the streak increases.
+  const animationDuration = Math.max(0.5, 2 - streak * 0.05); // Speed up, but don't go below 0.5s
+  const shouldAnimate = gameState === 'waiting' && streak > 2;
+
+  const animationStyle = shouldAnimate
+  ? {
+      animation: `pulse ${animationDuration}s cubic-bezier(0.4, 0, 0.6, 1) infinite`,
+    }
+  : {};
+
   return (
-    <button className={cn(elementVariants({ gameState }), "font-bold tracking-widest", className)} {...props}>
+    <button 
+      className={cn(elementVariants({ gameState }), "font-bold tracking-widest", className)} 
+      style={animationStyle}
+      {...props}>
       <span className="text-3xl font-bold text-center text-accent-foreground">
         {children}
       </span>

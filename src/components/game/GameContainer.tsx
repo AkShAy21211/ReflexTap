@@ -140,7 +140,7 @@ export default function GameContainer() {
       if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
 
-      // Emotional design: Provide encouraging AI-generated feedback for near misses.
+      // Provide encouraging AI-generated feedback for near misses.
       if (nearMissCloseness !== null && nearMissCloseness > 0) {
         setFeedback('Almost!'); // Optimistic UI for immediate feedback
         try {
@@ -164,6 +164,7 @@ export default function GameContainer() {
 
   /**
    * Starts a new round of the game. Sets a random timeout for the 'ready' state.
+   * The wait time decreases as the streak increases, making the game faster.
    */
   const startGame = useCallback(() => {
     setFeedback(null);
@@ -171,7 +172,14 @@ export default function GameContainer() {
     const { MIN_WAIT_MS, MAX_WAIT_MS, SUCCESS_WINDOW_MS } =
       DIFFICULTY_SETTINGS[difficulty];
 
-    const waitTime = MIN_WAIT_MS + Math.random() * (MAX_WAIT_MS - MIN_WAIT_MS);
+    // --- Engaging Element: Speed Increase ---
+    // Reduce the max wait time based on the current streak, capping at a 75% reduction.
+    const speedReduction = Math.min(0.75, currentStreak * 0.02);
+    const dynamicMaxWait = MAX_WAIT_MS * (1 - speedReduction);
+    const dynamicMinWait = Math.max(200, MIN_WAIT_MS * (1 - speedReduction));
+
+    const waitTime =
+      dynamicMinWait + Math.random() * (dynamicMaxWait - dynamicMinWait);
     timingRef.current.readyTimestamp = Date.now() + waitTime;
 
     gameLoopTimeoutRef.current = setTimeout(() => {
@@ -181,7 +189,7 @@ export default function GameContainer() {
         handleFailure(null); // Failure due to being too slow.
       }, SUCCESS_WINDOW_MS);
     }, waitTime);
-  }, [handleFailure, difficulty]);
+  }, [handleFailure, difficulty, currentStreak]);
 
   /**
    * Handles the game success logic when the player taps at the right time.
@@ -290,7 +298,11 @@ export default function GameContainer() {
             onRestart={handleRestart}
           />
         ) : (
-          <InteractiveElement gameState={gameState} onClick={handleTap}>
+          <InteractiveElement
+            gameState={gameState}
+            onClick={handleTap}
+            streak={currentStreak}
+          >
             {getButtonText()}
           </InteractiveElement>
         )}
