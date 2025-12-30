@@ -4,12 +4,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as Tone from 'tone';
 
-// This hook initializes audio on the client side to avoid SSR issues.
+/**
+ * A custom hook to manage and play audio effects for the game using Tone.js.
+ * This hook initializes audio on the client side to avoid SSR issues and provides
+ * functions to play sounds for different game events.
+ * 
+ * @returns An object containing functions to play success, failure, and resume sounds.
+ */
 export function useSound() {
   const [synths, setSynths] = useState<{
     success: Tone.Synth;
     failure: Tone.Synth;
-    resume: Tone.Synth;
+    resume: Tone.PolySynth;
   } | null>(null);
 
   useEffect(() => {
@@ -29,28 +35,33 @@ export function useSound() {
       envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 0.5 },
     }).toDestination();
 
-
     setSynths({ success: successSynth, failure: failureSynth, resume: resumeSynth });
 
+    // Clean up synths on unmount to prevent memory leaks.
     return () => {
-      // Clean up synths on unmount
       successSynth.dispose();
       failureSynth.dispose();
       resumeSynth.dispose();
     };
   }, []);
 
-  // Emotional design choice: A quick, pleasant tone for success to create a dopamine hit.
+  /**
+   * Plays a quick, pleasant tone for a successful tap.
+   * This is an emotional design choice to create a satisfying dopamine hit.
+   */
   const playSuccess = useCallback(() => {
     if (synths) {
       if (Tone.context.state !== 'running') {
-        Tone.start();
+        Tone.start(); // Required to start audio context in some browsers.
       }
       synths.success.triggerAttackRelease('C5', '8n');
     }
   }, [synths]);
 
-  // Emotional design choice: A short, dissonant buzz for failure to enhance the 'near-miss' feeling.
+  /**
+   * Plays a short, dissonant buzz for failure.
+   * This enhances the 'near-miss' feeling and provides clear negative feedback.
+   */
   const playFailure = useCallback(() => {
     if (synths) {
       if (Tone.context.state !== 'running') {
@@ -60,7 +71,10 @@ export function useSound() {
     }
   }, [synths]);
   
-  // A hopeful, ascending chime for resuming the game.
+  /**
+   * Plays a hopeful, ascending chime for resuming the game.
+   * This sound is designed to feel positive and rewarding.
+   */
   const playResume = useCallback(() => {
     if (synths) {
       if (Tone.context.state !== 'running') {

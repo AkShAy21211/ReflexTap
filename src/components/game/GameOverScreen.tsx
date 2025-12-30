@@ -5,14 +5,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AdPlaceholder from '../AdPlaceholder';
 
 type GameOverScreenProps = {
+  /** AI-generated feedback for near-misses, or null. */
   feedback: string | null;
+  /** The score the player achieved in the last round. */
   score: number;
+  /** The player's all-time best score. */
   bestScore: number;
+  /** Function to call when the player wants to restart the game from zero. */
   onRestart: () => void;
+  /** Function to call when the player wants to resume from their last score after watching an ad. */
   onResume: () => void;
 };
 
-export default function GameOverScreen({ feedback, score, onRestart, onResume }: GameOverScreenProps) {
+/**
+ * The screen displayed when the game ends. It shows the final score, feedback,
+ * and provides options to restart or resume the game.
+ */
+export default function GameOverScreen({ feedback, score, bestScore, onRestart, onResume }: GameOverScreenProps) {
   return (
     <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 animate-shake border-destructive/50">
       <CardHeader>
@@ -26,6 +35,7 @@ export default function GameOverScreen({ feedback, score, onRestart, onResume }:
           </div>
         )}
         
+        {/* Only show the "Resume" button if the player scored at least one point. */}
         {score > 0 && (
           <Button onClick={onResume} size="lg" className="w-full text-lg py-8 bg-green-600 hover:bg-green-700 font-bold">
             <Film className="mr-2 h-6 w-6" />

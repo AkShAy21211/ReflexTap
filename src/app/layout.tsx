@@ -21,8 +21,13 @@ export default function RootLayout({
         <meta name="theme-color" content="#8A2BE2" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
         {/* 
-          AdSense script would be placed here in a real-world scenario.
-          Example: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-your-id" crossorigin="anonymous"></script> 
+          ** STEP 1: ADD YOUR ADSENSE SCRIPT HERE **
+          To enable real ads, you need a Google AdSense account. Once approved,
+          you will get a script tag that looks like this. Paste it here and replace
+          'ca-pub-your-id' with your actual publisher ID from AdSense.
+          
+          Example:
+          <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-your-id" crossorigin="anonymous"></script> 
         */}
       </head>
       <body className="font-sans antialiased">
