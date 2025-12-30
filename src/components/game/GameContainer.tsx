@@ -253,23 +253,6 @@ export default function GameContainer() {
     }
   };
 
-  /**
-   * Determines the text to display on the interactive element based on the game state.
-   */
-  const getButtonText = () => {
-    switch (gameState) {
-      case 'idle':
-      case 'failure':
-        return 'START';
-      case 'waiting':
-        return '...';
-      case 'ready':
-        return 'TAP!';
-      default:
-        return '...';
-    }
-  };
-
   const getStreakTier = (): StreakTier => {
     if (gameState !== 'waiting' && gameState !== 'ready') return 'none';
     if (currentStreak > 15) return 'high';
@@ -295,9 +278,9 @@ export default function GameContainer() {
         'flex min-h-screen flex-col items-center p-4 sm:p-8 overflow-hidden transition-colors duration-1000',
         {
           'bg-background': streakTier === 'none',
-          'bg-gradient-radial from-primary/10 to-background': streakTier === 'low',
-          'bg-gradient-radial from-primary/20 to-background': streakTier === 'medium',
-          'bg-gradient-radial from-accent/20 via-primary/10 to-background': streakTier === 'high',
+          'bg-gradient-radial from-primary/10 to-background animate-pulse-slow': streakTier === 'low',
+          'bg-gradient-radial from-primary/20 to-background animate-pulse-medium': streakTier === 'medium',
+          'bg-gradient-radial from-accent/20 via-primary/10 to-background animate-pulse-fast': streakTier === 'high',
         }
       )}
     >
@@ -341,4 +324,20 @@ export default function GameContainer() {
       </div>
     </main>
   );
+}
+
+// A helper function to get the text for the button based on the game state
+function getButtonText() {
+  const [gameState] = useState<GameState>('idle');
+  switch (gameState) {
+    case 'idle':
+    case 'failure':
+      return 'START';
+    case 'waiting':
+      return '...';
+    case 'ready':
+      return 'TAP!';
+    default:
+      return '...';
+  }
 }
