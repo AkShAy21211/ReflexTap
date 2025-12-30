@@ -1,0 +1,35 @@
+"use client";
+
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+const elementVariants = cva(
+  "relative flex items-center justify-center w-48 h-48 sm:w-64 sm:h-64 rounded-full transition-all duration-150 ease-in-out select-none shadow-lg focus:outline-none focus:ring-4 focus:ring-ring focus:ring-offset-4 focus:ring-offset-background",
+  {
+    variants: {
+      gameState: {
+        idle: "bg-secondary hover:bg-secondary/80 cursor-pointer",
+        waiting: "bg-secondary animate-pulse cursor-pointer",
+        ready: "bg-accent scale-110 shadow-accent/50 shadow-2xl cursor-pointer",
+      },
+    },
+    defaultVariants: {
+      gameState: "idle",
+    },
+  }
+);
+
+interface InteractiveElementProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof elementVariants> {
+  gameState: 'idle' | 'waiting' | 'ready';
+  children: React.ReactNode;
+}
+
+export default function InteractiveElement({ gameState, className, children, ...props }: InteractiveElementProps) {  
+  return (
+    <button className={cn(elementVariants({ gameState }), className)} {...props}>
+      <span className="text-2xl font-bold text-center text-accent-foreground">
+        {children}
+      </span>
+    </button>
+  );
+}
