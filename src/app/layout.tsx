@@ -20,6 +20,7 @@ export default function RootLayout({
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} dark`}>
       <head>
         <meta name="theme-color" content="#8A2BE2" />
+        <link rel="icon" href="/logo.png" sizes="any" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png"></link>
 
 
