@@ -308,7 +308,7 @@ export default function GameContainer() {
               onClick={handleTap}
               streak={currentStreak}
             >
-              {getButtonText()}
+              {getButtonText(gameState)}
             </InteractiveElement>
           )}
         </div>
@@ -327,8 +327,7 @@ export default function GameContainer() {
 }
 
 // A helper function to get the text for the button based on the game state
-function getButtonText() {
-  const [gameState] = useState<GameState>('idle');
+function getButtonText(gameState: GameState) {
   switch (gameState) {
     case 'idle':
     case 'failure':
