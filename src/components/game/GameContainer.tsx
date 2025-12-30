@@ -176,7 +176,9 @@ export default function GameContainer() {
 
     // --- Engaging Element: Speed Increase ---
     // Reduce the max wait time based on the current streak, capping at a 75% reduction.
-    const speedReduction = Math.min(0.75, currentStreak * 0.02);
+    // The speed only starts increasing after a streak of 2 to give players a chance to warm up.
+    const speedReduction =
+      currentStreak > 2 ? Math.min(0.75, (currentStreak - 2) * 0.025) : 0;
     const dynamicMaxWait = MAX_WAIT_MS * (1 - speedReduction);
     const dynamicMinWait = Math.max(200, MIN_WAIT_MS * (1 - speedReduction));
 
