@@ -33,14 +33,14 @@ const DIFFICULTY_SETTINGS: Record<
   medium: {
     MIN_WAIT_MS: 1000,
     MAX_WAIT_MS: 3000,
-    SUCCESS_WINDOW_MS: 350, // Adjusted from 320
-    NEAR_MISS_WINDOW_MS: 410, // Adjusted from 380
+    SUCCESS_WINDOW_MS: 380,
+    NEAR_MISS_WINDOW_MS: 430,
   },
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 300, // Adjusted from 280
-    NEAR_MISS_WINDOW_MS: 360, // Adjusted from 340
+    SUCCESS_WINDOW_MS: 320,
+    NEAR_MISS_WINDOW_MS: 370,
   },
 };
 
@@ -135,12 +135,14 @@ export default function GameContainer() {
     async (nearMissCloseness: number | null) => {
       if (gameState === 'failure') return; // Prevent multiple failure calls
       if (!isMuted) playFailure();
-      setGameState('failure');
+      
       setLastStreak(currentStreak);
+      setCurrentStreak(0); // Reset streak on failure
 
       // Clear any pending game timeouts.
       if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+      setGameState('failure');
 
       // Provide encouraging AI-generated feedback for near misses.
       if (nearMissCloseness !== null && nearMissCloseness > 0) {
@@ -161,7 +163,7 @@ export default function GameContainer() {
         setFeedback(null); // No feedback for clear misses or slow taps.
       }
     },
-    [isMuted, playFailure, toast, currentStreak, gameState]
+    [isMuted, playFailure, currentStreak, gameState]
   );
 
   /**
@@ -173,8 +175,7 @@ export default function GameContainer() {
     const { MIN_WAIT_MS, MAX_WAIT_MS, SUCCESS_WINDOW_MS } =
       DIFFICULTY_SETTINGS[difficulty];
 
-    const waitTime =
-      MIN_WAIT_MS + Math.random() * (MAX_WAIT_MS - MIN_WAIT_MS);
+    const waitTime = MIN_WAIT_MS + Math.random() * (MAX_WAIT_MS - MIN_WAIT_MS);
     timingRef.current.readyTimestamp = Date.now() + waitTime;
 
     gameLoopTimeoutRef.current = setTimeout(() => {
@@ -210,8 +211,8 @@ export default function GameContainer() {
    * Restarts the game from a score of 0.
    */
   const handleRestart = () => {
-    setCurrentStreak(0);
     setLastStreak(0);
+    setCurrentStreak(0);
     startGame();
   };
 
@@ -223,8 +224,10 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
+        handleRestart(); // Start the game for the first time
+        break;
       case 'failure':
-        handleRestart(); // Start the game for the first time or after a failure.
+        handleRestart(); // after a failure.
         break;
       case 'waiting':
         // Tapped too early.
