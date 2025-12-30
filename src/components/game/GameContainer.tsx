@@ -151,11 +151,11 @@ export default function GameContainer() {
         } catch (error) {
           console.error('AI feedback generation failed:', error);
           setFeedback('So close!'); // Fallback feedback on error
-          toast({
-            title: 'AI Error',
-            description: 'Could not generate feedback.',
-            variant: 'destructive',
-          });
+          // toast({
+          //   title: 'AI Error',
+          //   description: 'Could not generate feedback.',
+          //   variant: 'destructive',
+          // });
         }
       } else {
         setFeedback(null); // No feedback for clear misses or slow taps.
