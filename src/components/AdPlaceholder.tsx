@@ -22,6 +22,7 @@ export default function AdPlaceholder({ className }: AdPlaceholderProps) {
   return (
     <div className={cn(className)}>
       {/* Your AdSense ad unit code will go here */}
+      <p className="text-sm text-muted-foreground">Ad Placeholder</p>
     </div>
   );
 }
