@@ -25,6 +25,7 @@ export default function RootLayout({
     >
       <head>
         <meta name="theme-color" content="#8A2BE2" />
+        <meta name="google-site-verification" content="4J_mpmGpQ3XDYazr86z886TDQ2zEVsuf8Owv8bQAI54" />
         <link rel="shortcut icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml"/>
         <link rel="manifest" href="/manifest.json" />
