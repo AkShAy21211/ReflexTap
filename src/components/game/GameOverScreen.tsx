@@ -40,7 +40,7 @@ export default function GameOverScreen({ feedback, score, bestScore, onRestart }
         </Button>
         
         <div className="w-full pt-4">
-          <AdPlaceholder />
+          {/* <AdPlaceholder /> */}
         </div>
       </CardContent>
     </Card>
