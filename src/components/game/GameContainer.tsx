@@ -77,6 +77,9 @@ export default function GameContainer() {
   // Ref to hold the timestamp when the game will be ready, to check for early taps.
   const timingRef = useRef<{ readyTimestamp: number | null }>({ readyTimestamp: null });
 
+  // Add a cooldown ref to prevent rapid double-taps
+  const cooldownRef = useRef(false);
+
   // Load state from localStorage on mount (client-side only) to persist best score and mute setting.
   useEffect(() => {
     setIsMounted(true);
@@ -134,14 +137,15 @@ export default function GameContainer() {
   const handleFailure = useCallback(
     async (nearMissCloseness: number | null) => {
       if (gameState === 'failure') return; // Prevent multiple failure calls
-      if (!isMuted) playFailure();
       
-      setLastStreak(currentStreak);
-      setCurrentStreak(0); // Reset streak on failure
-
       // Clear any pending game timeouts.
       if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+      
+      setLastStreak(currentStreak);
+      setCurrentStreak(0); // Reset streak on failure
+      
+      if (!isMuted) playFailure();
       setGameState('failure');
 
       // Provide encouraging AI-generated feedback for near misses.
@@ -153,15 +157,15 @@ export default function GameContainer() {
         } catch (error) {
           console.error('AI feedback generation failed:', error);
           setFeedback('So close!'); // Fallback feedback on error
-          // toast({
-          //   title: 'AI Error',
-          //   description: 'Could not generate feedback.',
-          //   variant: 'destructive',
-          // });
         }
       } else {
         setFeedback(null); // No feedback for clear misses or slow taps.
       }
+      
+      // Reset cooldown after a short delay
+      setTimeout(() => {
+        cooldownRef.current = false;
+      }, 300);
     },
     [isMuted, playFailure, currentStreak, gameState]
   );
@@ -191,9 +195,8 @@ export default function GameContainer() {
    * Handles the game success logic when the player taps at the right time.
    */
   const handleSuccess = useCallback(() => {
-    if (!isMuted) playSuccess();
     if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
-
+    
     const newStreak = currentStreak + 1;
     setCurrentStreak(newStreak);
 
@@ -204,7 +207,16 @@ export default function GameContainer() {
       }
     }
 
+    if (!isMuted) playSuccess();
+    
+    // Start a new round
     startGame();
+    
+    // Set a brief cooldown to prevent accidental double-taps
+    cooldownRef.current = true;
+    setTimeout(() => {
+      cooldownRef.current = false;
+    }, 150);
   }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
 
   /**
@@ -213,6 +225,7 @@ export default function GameContainer() {
   const handleRestart = () => {
     setLastStreak(0);
     setCurrentStreak(0);
+    setFeedback(null);
     startGame();
   };
 
@@ -221,6 +234,9 @@ export default function GameContainer() {
    * The logic depends on the current gameState.
    */
   const handleTap = () => {
+    // Prevent rapid double-taps
+    if (cooldownRef.current) return;
+    
     const now = Date.now();
     switch (gameState) {
       case 'idle':
@@ -236,7 +252,8 @@ export default function GameContainer() {
           ? timingRef.current.readyTimestamp - now
           : Infinity;
         let closeness = null;
-        if (timeUntilReady < NEAR_MISS_WINDOW_MS) {
+        // Only consider it a near miss if the player taps within the near miss window
+        if (timeUntilReady > 0 && timeUntilReady < NEAR_MISS_WINDOW_MS) {
           // If within the near-miss window, calculate how close.
           closeness = 1 - timeUntilReady / NEAR_MISS_WINDOW_MS;
         }
