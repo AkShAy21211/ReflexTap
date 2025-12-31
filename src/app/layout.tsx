@@ -30,12 +30,8 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml"/>
         <link rel="manifest" href="/manifest.json" />
 
-        {/* 
-          ** HOW TO ADD GOOGLE ADSENSE (PART 1) **
-          1. Get your AdSense "Publisher ID" (e.g., ca-pub-XXXXXXXXXXXXXXXX).
-          2. In your AdSense dashboard, find the script tag for your site.
-          3. Paste the entire script tag below this comment.
-        */}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
+     crossOrigin="anonymous"></script>
 
       </head>
 
