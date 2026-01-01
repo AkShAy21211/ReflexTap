@@ -137,12 +137,11 @@ export default function GameContainer() {
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
       timingRef.current.readyTimestamp = null;
       
+      setGameState('failure');
       setLastStreak(currentStreak);
-      setCurrentStreak(0); // Reset streak on failure
       
       if (!isMuted) playFailure();
-      setGameState('failure');
-
+      
       // Provide encouraging AI-generated feedback for near misses.
       if (nearMissCloseness !== null && nearMissCloseness > 0) {
         setFeedback('Almost!'); // Optimistic UI for immediate feedback
@@ -173,9 +172,18 @@ export default function GameContainer() {
     setGameState('waiting');
 
     const { MIN_WAIT_MS, MAX_WAIT_MS } = DIFFICULTY_SETTINGS[difficulty];
-    const waitTime = MIN_WAIT_MS + Math.random() * (MAX_WAIT_MS - MIN_WAIT_MS);
+    
+    // --- Dynamic Speed Increase ---
+    // The game gets faster as the streak increases.
+    // This reduction is capped to ensure the game remains humanly possible.
+    const speedReduction = Math.min(currentStreak * 25, MAX_WAIT_MS * 0.6);
+    const dynamicMaxWait = MAX_WAIT_MS - speedReduction;
+    const dynamicMinWait = MIN_WAIT_MS - speedReduction / 2;
+    
+    const waitTime = Math.max(250, dynamicMinWait + Math.random() * (dynamicMaxWait - dynamicMinWait));
+
     timingRef.current.readyTimestamp = Date.now() + waitTime;
-  }, [difficulty]);
+  }, [difficulty, currentStreak]);
 
   /**
    * Handles the game success logic when the player taps at the right time.
@@ -213,11 +221,10 @@ export default function GameContainer() {
     if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
     timingRef.current.readyTimestamp = null;
     
-    setCurrentStreak(0);
-    setLastStreak(0);
-    
     // A small delay before starting allows the UI to reset.
     setTimeout(() => {
+      setCurrentStreak(0);
+      setLastStreak(0);
       startGame();
     }, 50);
   };
@@ -236,34 +243,42 @@ export default function GameContainer() {
 
     switch (gameState) {
       case 'idle':
+        // On first start, reset streak and begin
+        setCurrentStreak(0);
+        setLastStreak(0);
         startGame();
         break;
       case 'failure':
         handleRestart();
         break;
       case 'waiting':
+      case 'ready': // Both states use the same timing logic
         if (readyTimestamp === null) return; // Should not happen, but a good safeguard.
         
         const timeUntilReady = readyTimestamp - now;
 
-        // Is the tap within the success window?
-        if (timeUntilReady <= 0 && Math.abs(timeUntilReady) < SUCCESS_WINDOW_MS) {
+        if (timeUntilReady > SUCCESS_WINDOW_MS) {
+           // This is a clear miss (tapped way too early)
+           handleFailure(null);
+           return;
+        }
+
+        // Tap is within the success window (from the start of the window until its end)
+        if (now >= readyTimestamp && now <= readyTimestamp + SUCCESS_WINDOW_MS) {
           handleSuccess();
         } 
-        // Is it an early tap?
-        else {
+        // Tap was too early, but let's check if it was a "near miss"
+        else if (now < readyTimestamp) {
           let closeness = null;
-          if (timeUntilReady > 0 && timeUntilReady < NEAR_MISS_WINDOW_MS) {
+          if (timeUntilReady < NEAR_MISS_WINDOW_MS) {
             closeness = 1 - timeUntilReady / NEAR_MISS_WINDOW_MS;
           }
           handleFailure(closeness);
+        } else {
+          // Tap was too late
+          handleFailure(null);
         }
         break;
-      case 'ready':
-         // This case is now effectively handled by the 'waiting' state logic
-         // but we keep it as a fallback.
-         handleSuccess();
-         break;
     }
   };
 
@@ -279,18 +294,16 @@ export default function GameContainer() {
       const { SUCCESS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
 
       if (readyTimestamp !== null) {
-        if (now >= readyTimestamp) {
-          // The moment it becomes ready
-          setGameState('ready');
-          
-          // Set a timeout for failure if not tapped
-          if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
-          readyWindowTimeoutRef.current = setTimeout(() => {
-            handleFailure(null); // Failure due to being too slow.
-          }, SUCCESS_WINDOW_MS);
-
-          // End the loop for this round.
+        // We are past the time limit to tap
+        if (now > readyTimestamp + SUCCESS_WINDOW_MS) {
+          handleFailure(null);
           return;
+        }
+        
+        // The moment it becomes ready
+        if (now >= readyTimestamp) {
+          // Update the state visually
+          setGameState('ready');
         }
       }
       // Continue the loop if still waiting
@@ -315,6 +328,13 @@ export default function GameContainer() {
   };
   
   const streakTier = getStreakTier();
+
+  const derivedGameState =
+    gameState === 'waiting' &&
+    timingRef.current.readyTimestamp &&
+    Date.now() >= timingRef.current.readyTimestamp
+      ? 'ready'
+      : gameState;
 
   // Avoid rendering until the component is mounted to prevent hydration mismatches with localStorage.
   if (!isMounted) {
@@ -348,7 +368,7 @@ export default function GameContainer() {
         <ScoreDisplay currentStreak={currentStreak} bestStreak={bestStreak} />
 
         <div className="flex w-full flex-grow items-center justify-center">
-          {gameState === 'failure' ? (
+          {derivedGameState === 'failure' ? (
             <GameOverScreen
               feedback={feedback}
               score={lastStreak}
@@ -357,17 +377,17 @@ export default function GameContainer() {
             />
           ) : (
             <InteractiveElement
-              gameState={gameState}
+              gameState={derivedGameState}
               onClick={handleTap}
               streak={currentStreak}
             >
-              {getButtonText(gameState)}
+              {getButtonText(derivedGameState)}
             </InteractiveElement>
           )}
         </div>
 
         <div className="h-16">
-          {gameState === 'idle' || gameState === 'failure' ? (
+          {derivedGameState === 'idle' || derivedGameState === 'failure' ? (
             <DifficultySelector
               currentDifficulty={difficulty}
               onDifficultyChange={handleDifficultyChange}

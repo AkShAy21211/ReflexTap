@@ -30,8 +30,8 @@ export default function InteractiveElement({ gameState, className, children, str
   // --- Engaging Element: Dynamic Pulse ---
   // Calculate animation properties based on streak.
   // The pulse gets faster as the streak increases.
-  const animationDuration = Math.max(0.5, 2 - streak * 0.05); // Speed up, but don't go below 0.5s
-  const shouldAnimate = gameState === 'waiting' && streak > 2;
+  const animationDuration = Math.max(0.4, 2 - streak * 0.075); // Speed up, but don't go below 0.4s
+  const shouldAnimate = gameState === 'waiting' && streak > 0;
 
   const animationStyle = shouldAnimate
   ? {

@@ -9,6 +9,7 @@ This project was built with Next.js and demonstrates how to create a simple, pol
 ## ✨ Features
 
 - **Simple & Engaging Gameplay**: Easy to learn, hard to master.
+- **Dynamic Difficulty**: The game gets slightly faster as your streak increases, creating an escalating challenge.
 - **Progressive Web App (PWA)**: Installable on mobile and desktop devices for an app-like experience.
 - **Responsive Design**: Looks and plays great on any screen size.
 - **AI-Powered Feedback**: Uses Genkit to provide encouraging, dynamic feedback on near-misses.
@@ -18,20 +19,20 @@ This project was built with Next.js and demonstrates how to create a simple, pol
 
 ## 🕹️ Game Timings & Difficulty
 
-The game's challenge is determined by the wait time before the tap target becomes active and the size of the success window. All times are in milliseconds (1000ms = 1 second). The speed does not increase as your streak gets higher.
+The game's challenge is determined by the wait time before the tap target becomes active and the size of the success window. All times are in milliseconds (1000ms = 1 second). **The wait time gets shorter as your streak increases.**
 
 ### Easy
-- **Wait Time:** Randomly between **1.5 and 3.5 seconds**.
+- **Wait Time:** Randomly between **1.5 and 3.5 seconds** (decreases with streak).
 - **Success Window:** **450ms** to tap after it turns gold.
 - **Near-Miss Window:** Up to **500ms** before it turns gold.
 
 ### Medium
-- **Wait Time:** Randomly between **1 and 3 seconds**.
+- **Wait Time:** Randomly between **1 and 3 seconds** (decreases with streak).
 - **Success Window:** **400ms** to tap after it turns gold.
 - **Near-Miss Window:** Up to **450ms** before it turns gold.
 
 ### Hard
-- **Wait Time:** Randomly between **0.5 and 2 seconds**.
+- **Wait Time:** Randomly between **0.5 and 2 seconds** (decreases with streak).
 - **Success Window:** **350ms** to tap after it turns gold.
 - **Near-Miss Window:** Up to **400ms** before it turns gold.
 
