@@ -32,14 +32,14 @@ const DIFFICULTY_SETTINGS: Record<
   medium: {
     MIN_WAIT_MS: 1000,
     MAX_WAIT_MS: 3000,
-    SUCCESS_WINDOW_MS: 400,
-    NEAR_MISS_WINDOW_MS: 450,
+    SUCCESS_WINDOW_MS: 380,
+    NEAR_MISS_WINDOW_MS: 430,
   },
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 350,
-    NEAR_MISS_WINDOW_MS: 400,
+    SUCCESS_WINDOW_MS: 320,
+    NEAR_MISS_WINDOW_MS: 370,
   },
 };
 
@@ -69,7 +69,6 @@ export default function GameContainer() {
 
   const { playSuccess, playFailure } = useSound();
 
-  const readyWindowTimeoutRef = useRef<NodeJS.Timeout>();
   // Ref to hold the timestamp when the game will be ready, to check for early taps.
   const timingRef = useRef<{ readyTimestamp: number | null }>({ readyTimestamp: null });
 
@@ -93,12 +92,6 @@ export default function GameContainer() {
     }
   }, []);
 
-  // Effect to clean up timeouts when the component unmounts to prevent memory leaks.
-  useEffect(() => {
-    return () => {
-      if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
-    };
-  }, []);
 
   /**
    * Toggles the sound on or off and persists the setting to localStorage.
@@ -118,7 +111,6 @@ export default function GameContainer() {
     }
     // If the game is in progress, changing difficulty resets it.
     if (gameState !== 'idle' && gameState !== 'failure') {
-      if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
       setGameState('idle');
       setCurrentStreak(0);
       timingRef.current.readyTimestamp = null;
@@ -133,8 +125,6 @@ export default function GameContainer() {
     async (nearMissCloseness: number | null) => {
       if (gameState === 'failure') return; // Prevent multiple failure calls
       
-      // Clear any pending game timeouts.
-      if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
       timingRef.current.readyTimestamp = null;
       
       setGameState('failure');
@@ -189,7 +179,6 @@ export default function GameContainer() {
    * Handles the game success logic when the player taps at the right time.
    */
   const handleSuccess = useCallback(() => {
-    if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
     timingRef.current.readyTimestamp = null;
 
     const newStreak = currentStreak + 1;
@@ -218,7 +207,6 @@ export default function GameContainer() {
    * Resets and starts the game from the beginning.
    */
   const handleRestart = () => {
-    if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
     timingRef.current.readyTimestamp = null;
     
     // A small delay before starting allows the UI to reset.
@@ -243,7 +231,6 @@ export default function GameContainer() {
 
     switch (gameState) {
       case 'idle':
-        // On first start, reset streak and begin
         setCurrentStreak(0);
         setLastStreak(0);
         startGame();
@@ -284,29 +271,31 @@ export default function GameContainer() {
 
   // Main game loop using requestAnimationFrame for timing accuracy.
   useEffect(() => {
-    if (gameState !== 'waiting') return;
+    if (gameState !== 'waiting' && gameState !== 'ready') return;
 
     let animationFrameId: number;
 
     const gameLoop = () => {
       const now = Date.now();
       const { readyTimestamp } = timingRef.current;
-      const { SUCCESS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
 
       if (readyTimestamp !== null) {
+        const { SUCCESS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
+        
         // We are past the time limit to tap
         if (now > readyTimestamp + SUCCESS_WINDOW_MS) {
           handleFailure(null);
-          return;
+          return; // Stop the loop
         }
         
-        // The moment it becomes ready
-        if (now >= readyTimestamp) {
+        // The moment it becomes ready (if we are in 'waiting' state)
+        if (gameState === 'waiting' && now >= readyTimestamp) {
           // Update the state visually
           setGameState('ready');
         }
       }
-      // Continue the loop if still waiting
+      
+      // Continue the loop if still waiting or ready
       animationFrameId = requestAnimationFrame(gameLoop);
     };
 
