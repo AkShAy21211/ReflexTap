@@ -48,9 +48,10 @@ const DIFFICULTY_SETTINGS: Record<
  * - `idle`: The game is waiting to start.
  * - `waiting`: The player has started, and the game is waiting for a random time before becoming ready.
  * - `ready`: The game is ready for the player to tap.
+ * - `success`: The player tapped successfully; shows reaction time briefly.
  * - `failure`: The player has tapped too early, too late, or missed the tap window.
  */
-type GameState = 'idle' | 'waiting' | 'ready' | 'failure';
+type GameState = 'idle' | 'waiting' | 'ready' | 'failure' | 'success';
 type StreakTier = 'none' | 'low' | 'medium' | 'high';
 
 /**
@@ -62,6 +63,7 @@ export default function GameContainer() {
   const [currentStreak, setCurrentStreak] = useState(0);
   const [lastStreak, setLastStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
+  const [lastReactionTime, setLastReactionTime] = useState<number | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -91,7 +93,6 @@ export default function GameContainer() {
       setDifficulty(storedDifficulty as Difficulty);
     }
   }, []);
-
 
   /**
    * Toggles the sound on or off and persists the setting to localStorage.
@@ -178,11 +179,13 @@ export default function GameContainer() {
   /**
    * Handles the game success logic when the player taps at the right time.
    */
-  const handleSuccess = useCallback(() => {
+  const handleSuccess = useCallback((reactionTime: number) => {
     timingRef.current.readyTimestamp = null;
 
     const newStreak = currentStreak + 1;
     setCurrentStreak(newStreak);
+    setLastReactionTime(reactionTime);
+    setGameState('success');
 
     if (newStreak > bestStreak) {
       setBestStreak(newStreak);
@@ -193,8 +196,10 @@ export default function GameContainer() {
 
     if (!isMuted) playSuccess();
     
-    // Start a new round
-    startGame();
+    // After a short delay, start the next round
+    setTimeout(() => {
+        startGame();
+    }, 750); // Show reaction time for 750ms
     
     // Set a brief cooldown to prevent accidental double-taps
     cooldownRef.current = true;
@@ -202,6 +207,7 @@ export default function GameContainer() {
       cooldownRef.current = false;
     }, 150);
   }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
+
 
   /**
    * Resets and starts the game from the beginning.
@@ -222,8 +228,8 @@ export default function GameContainer() {
    * The logic depends on the current gameState.
    */
   const handleTap = () => {
-    // Prevent rapid double-taps
-    if (cooldownRef.current) return;
+    // Prevent rapid double-taps or taps during success pause
+    if (cooldownRef.current || gameState === 'success') return;
     
     const now = Date.now();
     const { readyTimestamp } = timingRef.current;
@@ -244,19 +250,15 @@ export default function GameContainer() {
         
         const timeUntilReady = readyTimestamp - now;
 
-        if (timeUntilReady > SUCCESS_WINDOW_MS) {
-           // This is a clear miss (tapped way too early)
-           handleFailure(null);
-           return;
-        }
-
         // Tap is within the success window (from the start of the window until its end)
         if (now >= readyTimestamp && now <= readyTimestamp + SUCCESS_WINDOW_MS) {
-          handleSuccess();
+          const reactionTime = now - readyTimestamp;
+          handleSuccess(reactionTime);
         } 
         // Tap was too early, but let's check if it was a "near miss"
         else if (now < readyTimestamp) {
           let closeness = null;
+          // Only count as a near miss if it's within the specific window
           if (timeUntilReady < NEAR_MISS_WINDOW_MS) {
             closeness = 1 - timeUntilReady / NEAR_MISS_WINDOW_MS;
           }
@@ -290,7 +292,7 @@ export default function GameContainer() {
         
         // The moment it becomes ready (if we are in 'waiting' state)
         if (gameState === 'waiting' && now >= readyTimestamp) {
-          // Update the state visually
+          // This state change triggers the visual update in InteractiveElement
           setGameState('ready');
         }
       }
@@ -370,18 +372,18 @@ export default function GameContainer() {
               onClick={handleTap}
               streak={currentStreak}
             >
-              {getButtonText(derivedGameState)}
+              {getButtonText(derivedGameState, lastReactionTime)}
             </InteractiveElement>
           )}
         </div>
 
         <div className="h-16">
-          {derivedGameState === 'idle' || derivedGameState === 'failure' ? (
+          {(derivedGameState === 'idle' || derivedGameState === 'failure') && (
             <DifficultySelector
               currentDifficulty={difficulty}
               onDifficultyChange={handleDifficultyChange}
             />
-          ) : null}
+          )}
         </div>
       </div>
     </main>
@@ -389,7 +391,7 @@ export default function GameContainer() {
 }
 
 // A helper function to get the text for the button based on the game state
-function getButtonText(gameState: GameState) {
+function getButtonText(gameState: GameState, reactionTime: number | null) {
   switch (gameState) {
     case 'idle':
       return 'START';
@@ -399,6 +401,8 @@ function getButtonText(gameState: GameState) {
       return '...';
     case 'ready':
       return 'TAP!';
+    case 'success':
+      return reactionTime !== null ? `${reactionTime}ms` : 'GREAT!';
     default:
       return '...';
   }
