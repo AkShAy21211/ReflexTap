@@ -11,7 +11,6 @@ const elementVariants = cva(
         idle: "bg-secondary hover:bg-secondary/80 cursor-pointer",
         waiting: "bg-secondary cursor-pointer", // Pulse animation is now handled via style prop
         ready: "bg-accent scale-110 shadow-accent/50 shadow-2xl cursor-pointer",
-        success: "bg-primary scale-100 shadow-primary/40 cursor-default",
         failure: "bg-destructive/50 cursor-pointer",
       },
     },
@@ -22,7 +21,7 @@ const elementVariants = cva(
 );
 
 interface InteractiveElementProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof elementVariants> {
-  gameState: 'idle' | 'waiting' | 'ready' | 'failure' | 'success';
+  gameState: 'idle' | 'waiting' | 'ready' | 'failure';
   streak?: number;
   children: React.ReactNode;
 }
@@ -45,7 +44,7 @@ export default function InteractiveElement({ gameState, className, children, str
       className={cn(elementVariants({ gameState }), "font-bold tracking-widest", className)} 
       style={animationStyle}
       {...props}>
-      <span className="text-3xl font-bold text-center text-accent-foreground">
+      <span className="text-3xl font-bold text-center text-primary">
         {children}
       </span>
     </button>

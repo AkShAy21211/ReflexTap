@@ -48,10 +48,9 @@ const DIFFICULTY_SETTINGS: Record<
  * - `idle`: The game is waiting to start.
  * - `waiting`: The player has started, and the game is waiting for a random time before becoming ready.
  * - `ready`: The game is ready for the player to tap.
- * - `success`: The player tapped successfully; shows reaction time briefly.
  * - `failure`: The player has tapped too early, too late, or missed the tap window.
  */
-type GameState = 'idle' | 'waiting' | 'ready' | 'failure' | 'success';
+type GameState = 'idle' | 'waiting' | 'ready' | 'failure';
 type StreakTier = 'none' | 'low' | 'medium' | 'high';
 
 /**
@@ -63,7 +62,6 @@ export default function GameContainer() {
   const [currentStreak, setCurrentStreak] = useState(0);
   const [lastStreak, setLastStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
-  const [lastReactionTime, setLastReactionTime] = useState<number | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -179,13 +177,11 @@ export default function GameContainer() {
   /**
    * Handles the game success logic when the player taps at the right time.
    */
-  const handleSuccess = useCallback((reactionTime: number) => {
+  const handleSuccess = useCallback(() => {
     timingRef.current.readyTimestamp = null;
 
     const newStreak = currentStreak + 1;
     setCurrentStreak(newStreak);
-    setLastReactionTime(reactionTime);
-    setGameState('success');
 
     if (newStreak > bestStreak) {
       setBestStreak(newStreak);
@@ -199,7 +195,7 @@ export default function GameContainer() {
     // After a short delay, start the next round
     setTimeout(() => {
         startGame();
-    }, 750); // Show reaction time for 750ms
+    }, 150); // A brief pause before the next round
     
     // Set a brief cooldown to prevent accidental double-taps
     cooldownRef.current = true;
@@ -228,8 +224,8 @@ export default function GameContainer() {
    * The logic depends on the current gameState.
    */
   const handleTap = () => {
-    // Prevent rapid double-taps or taps during success pause
-    if (cooldownRef.current || gameState === 'success') return;
+    // Prevent rapid double-taps
+    if (cooldownRef.current) return;
     
     const now = Date.now();
     const { readyTimestamp } = timingRef.current;
@@ -252,8 +248,7 @@ export default function GameContainer() {
 
         // Tap is within the success window (from the start of the window until its end)
         if (now >= readyTimestamp && now <= readyTimestamp + SUCCESS_WINDOW_MS) {
-          const reactionTime = now - readyTimestamp;
-          handleSuccess(reactionTime);
+          handleSuccess();
         } 
         // Tap was too early, but let's check if it was a "near miss"
         else if (now < readyTimestamp) {
@@ -372,7 +367,7 @@ export default function GameContainer() {
               onClick={handleTap}
               streak={currentStreak}
             >
-              {getButtonText(derivedGameState, lastReactionTime)}
+              {getButtonText(derivedGameState)}
             </InteractiveElement>
           )}
         </div>
@@ -391,7 +386,7 @@ export default function GameContainer() {
 }
 
 // A helper function to get the text for the button based on the game state
-function getButtonText(gameState: GameState, reactionTime: number | null) {
+function getButtonText(gameState: GameState) {
   switch (gameState) {
     case 'idle':
       return 'START';
@@ -401,8 +396,6 @@ function getButtonText(gameState: GameState, reactionTime: number | null) {
       return '...';
     case 'ready':
       return 'TAP!';
-    case 'success':
-      return reactionTime !== null ? `${reactionTime}ms` : 'GREAT!';
     default:
       return '...';
   }
