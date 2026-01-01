@@ -22,18 +22,18 @@ The game's challenge is determined by the wait time before the tap target become
 
 ### Easy
 - **Wait Time:** Randomly between **1.5 and 3.5 seconds**.
-- **Success Window:** **400ms** to tap after it turns gold.
-- **Near-Miss Window:** Up to **450ms** before it turns gold.
+- **Success Window:** **450ms** to tap after it turns gold.
+- **Near-Miss Window:** Up to **500ms** before it turns gold.
 
 ### Medium
 - **Wait Time:** Randomly between **1 and 3 seconds**.
-- **Success Window:** **380ms** to tap after it turns gold.
-- **Near-Miss Window:** Up to **430ms** before it turns gold.
+- **Success Window:** **400ms** to tap after it turns gold.
+- **Near-Miss Window:** Up to **450ms** before it turns gold.
 
 ### Hard
 - **Wait Time:** Randomly between **0.5 and 2 seconds**.
-- **Success Window:** **320ms** to tap after it turns gold.
-- **Near-Miss Window:** Up to **370ms** before it turns gold.
+- **Success Window:** **350ms** to tap after it turns gold.
+- **Near-Miss Window:** Up to **400ms** before it turns gold.
 
 ## 🚀 Tech Stack
 
@@ -135,4 +135,3 @@ This snippet is for the actual ad you want to display. The "Game Over" screen in
     - Open the file `src/components/AdPlaceholder.tsx`.
     - Find the comment that says `Your AdSense ad unit code goes here. Replace the <p> tag below.`.
     - **Replace** the entire `<p>Ad Placeholder</p>` line with the ad unit code you just copied from AdSense.
-```

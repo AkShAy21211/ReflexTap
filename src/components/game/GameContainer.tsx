@@ -220,15 +220,14 @@ export default function GameContainer() {
   }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
 
   /**
-   * Restarts the game from a score of 0.
+   * Resets and starts the game from the beginning.
    */
   const handleRestart = () => {
-    setGameState('idle');
-    setCurrentStreak(0);
-    setLastStreak(0);
-    setFeedback(null);
     if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
     if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+    
+    setCurrentStreak(0);
+    setLastStreak(0);
     
     // A small delay before starting allows the UI to reset.
     setTimeout(() => {
@@ -247,8 +246,11 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
+        // This is the very first tap to start the game
+        startGame();
+        break;
       case 'failure':
-        handleRestart(); // Start/restart the game.
+        handleRestart(); // Restart the game after a failure.
         break;
       case 'waiting':
         // Tapped too early.
@@ -348,8 +350,9 @@ export default function GameContainer() {
 function getButtonText(gameState: GameState) {
   switch (gameState) {
     case 'idle':
-    case 'failure':
       return 'START';
+    case 'failure':
+      return 'RESTART';
     case 'waiting':
       return '...';
     case 'ready':
