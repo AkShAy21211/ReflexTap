@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { generateNearMissFeedback } from '@/ai/flows/near-miss-feedback';
 import { useSound } from '@/hooks/use-sound';
-import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 import ScoreDisplay from './ScoreDisplay';
@@ -69,15 +68,12 @@ export default function GameContainer() {
   const [isMounted, setIsMounted] = useState(false);
 
   const { playSuccess, playFailure } = useSound();
-  const { toast } = useToast();
 
-  // Refs to hold timeout IDs to ensure they can be cleared correctly across re-renders.
-  const gameLoopTimeoutRef = useRef<NodeJS.Timeout>();
   const readyWindowTimeoutRef = useRef<NodeJS.Timeout>();
   // Ref to hold the timestamp when the game will be ready, to check for early taps.
   const timingRef = useRef<{ readyTimestamp: number | null }>({ readyTimestamp: null });
 
-  // Add a cooldown ref to prevent rapid double-taps
+  // Ref to prevent rapid double-taps
   const cooldownRef = useRef(false);
 
   // Load state from localStorage on mount (client-side only) to persist best score and mute setting.
@@ -100,7 +96,6 @@ export default function GameContainer() {
   // Effect to clean up timeouts when the component unmounts to prevent memory leaks.
   useEffect(() => {
     return () => {
-      if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
     };
   }, []);
@@ -123,10 +118,10 @@ export default function GameContainer() {
     }
     // If the game is in progress, changing difficulty resets it.
     if (gameState !== 'idle' && gameState !== 'failure') {
-      if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
       setGameState('idle');
       setCurrentStreak(0);
+      timingRef.current.readyTimestamp = null;
     }
   };
 
@@ -139,8 +134,8 @@ export default function GameContainer() {
       if (gameState === 'failure') return; // Prevent multiple failure calls
       
       // Clear any pending game timeouts.
-      if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
       if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+      timingRef.current.readyTimestamp = null;
       
       setLastStreak(currentStreak);
       setCurrentStreak(0); // Reset streak on failure
@@ -176,27 +171,19 @@ export default function GameContainer() {
   const startGame = useCallback(() => {
     setFeedback(null);
     setGameState('waiting');
-    const { MIN_WAIT_MS, MAX_WAIT_MS, SUCCESS_WINDOW_MS } =
-      DIFFICULTY_SETTINGS[difficulty];
 
+    const { MIN_WAIT_MS, MAX_WAIT_MS } = DIFFICULTY_SETTINGS[difficulty];
     const waitTime = MIN_WAIT_MS + Math.random() * (MAX_WAIT_MS - MIN_WAIT_MS);
     timingRef.current.readyTimestamp = Date.now() + waitTime;
-
-    gameLoopTimeoutRef.current = setTimeout(() => {
-      setGameState('ready');
-      // If the player doesn't tap within the success window, it's a failure.
-      readyWindowTimeoutRef.current = setTimeout(() => {
-        handleFailure(null); // Failure due to being too slow.
-      }, SUCCESS_WINDOW_MS);
-    }, waitTime);
-  }, [handleFailure, difficulty]);
+  }, [difficulty]);
 
   /**
    * Handles the game success logic when the player taps at the right time.
    */
   const handleSuccess = useCallback(() => {
     if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
-    
+    timingRef.current.readyTimestamp = null;
+
     const newStreak = currentStreak + 1;
     setCurrentStreak(newStreak);
 
@@ -223,8 +210,8 @@ export default function GameContainer() {
    * Resets and starts the game from the beginning.
    */
   const handleRestart = () => {
-    if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
     if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+    timingRef.current.readyTimestamp = null;
     
     setCurrentStreak(0);
     setLastStreak(0);
@@ -244,34 +231,80 @@ export default function GameContainer() {
     if (cooldownRef.current) return;
     
     const now = Date.now();
+    const { readyTimestamp } = timingRef.current;
+    const { SUCCESS_WINDOW_MS, NEAR_MISS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
+
     switch (gameState) {
       case 'idle':
-        // This is the very first tap to start the game
         startGame();
         break;
       case 'failure':
-        handleRestart(); // Restart the game after a failure.
+        handleRestart();
         break;
       case 'waiting':
-        // Tapped too early.
-        const { NEAR_MISS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
-        const timeUntilReady = timingRef.current.readyTimestamp
-          ? timingRef.current.readyTimestamp - now
-          : Infinity;
-        let closeness = null;
-        // Only consider it a near miss if the player taps within the near miss window
-        if (timeUntilReady > 0 && timeUntilReady < NEAR_MISS_WINDOW_MS) {
-          // If within the near-miss window, calculate how close.
-          closeness = 1 - timeUntilReady / NEAR_MISS_WINDOW_MS;
+        if (readyTimestamp === null) return; // Should not happen, but a good safeguard.
+        
+        const timeUntilReady = readyTimestamp - now;
+
+        // Is the tap within the success window?
+        if (timeUntilReady <= 0 && Math.abs(timeUntilReady) < SUCCESS_WINDOW_MS) {
+          handleSuccess();
+        } 
+        // Is it an early tap?
+        else {
+          let closeness = null;
+          if (timeUntilReady > 0 && timeUntilReady < NEAR_MISS_WINDOW_MS) {
+            closeness = 1 - timeUntilReady / NEAR_MISS_WINDOW_MS;
+          }
+          handleFailure(closeness);
         }
-        handleFailure(closeness);
         break;
       case 'ready':
-        // Success! Tapped within the correct window.
-        handleSuccess();
-        break;
+         // This case is now effectively handled by the 'waiting' state logic
+         // but we keep it as a fallback.
+         handleSuccess();
+         break;
     }
   };
+
+  // Main game loop using requestAnimationFrame for timing accuracy.
+  useEffect(() => {
+    if (gameState !== 'waiting') return;
+
+    let animationFrameId: number;
+
+    const gameLoop = () => {
+      const now = Date.now();
+      const { readyTimestamp } = timingRef.current;
+      const { SUCCESS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
+
+      if (readyTimestamp !== null) {
+        if (now >= readyTimestamp) {
+          // The moment it becomes ready
+          setGameState('ready');
+          
+          // Set a timeout for failure if not tapped
+          if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+          readyWindowTimeoutRef.current = setTimeout(() => {
+            handleFailure(null); // Failure due to being too slow.
+          }, SUCCESS_WINDOW_MS);
+
+          // End the loop for this round.
+          return;
+        }
+      }
+      // Continue the loop if still waiting
+      animationFrameId = requestAnimationFrame(gameLoop);
+    };
+
+    // Start the loop
+    animationFrameId = requestAnimationFrame(gameLoop);
+
+    // Cleanup function
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, [gameState, difficulty, handleFailure]);
 
   const getStreakTier = (): StreakTier => {
     if (gameState !== 'waiting' && gameState !== 'ready') return 'none';
