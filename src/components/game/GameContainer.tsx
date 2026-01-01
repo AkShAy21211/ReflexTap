@@ -27,20 +27,20 @@ const DIFFICULTY_SETTINGS: Record<
   easy: {
     MIN_WAIT_MS: 1500,
     MAX_WAIT_MS: 3500,
-    SUCCESS_WINDOW_MS: 400,
-    NEAR_MISS_WINDOW_MS: 450,
+    SUCCESS_WINDOW_MS: 450,
+    NEAR_MISS_WINDOW_MS: 500,
   },
   medium: {
     MIN_WAIT_MS: 1000,
     MAX_WAIT_MS: 3000,
-    SUCCESS_WINDOW_MS: 380,
-    NEAR_MISS_WINDOW_MS: 430,
+    SUCCESS_WINDOW_MS: 400,
+    NEAR_MISS_WINDOW_MS: 450,
   },
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 320,
-    NEAR_MISS_WINDOW_MS: 370,
+    SUCCESS_WINDOW_MS: 350,
+    NEAR_MISS_WINDOW_MS: 400,
   },
 };
 
@@ -223,10 +223,17 @@ export default function GameContainer() {
    * Restarts the game from a score of 0.
    */
   const handleRestart = () => {
-    setLastStreak(0);
+    setGameState('idle');
     setCurrentStreak(0);
+    setLastStreak(0);
     setFeedback(null);
-    startGame();
+    if (gameLoopTimeoutRef.current) clearTimeout(gameLoopTimeoutRef.current);
+    if (readyWindowTimeoutRef.current) clearTimeout(readyWindowTimeoutRef.current);
+    
+    // A small delay before starting allows the UI to reset.
+    setTimeout(() => {
+      startGame();
+    }, 50);
   };
 
   /**
@@ -240,10 +247,8 @@ export default function GameContainer() {
     const now = Date.now();
     switch (gameState) {
       case 'idle':
-        handleRestart(); // Start the game for the first time
-        break;
       case 'failure':
-        handleRestart(); // after a failure.
+        handleRestart(); // Start/restart the game.
         break;
       case 'waiting':
         // Tapped too early.
