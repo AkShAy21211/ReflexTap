@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Award, Target, Zap } from 'lucide-react';
+import { Award, MessageSquareQuote, Target, Zap } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LandingPage() {
@@ -13,7 +13,7 @@ export default function LandingPage() {
         <p className="text-lg sm:text-xl text-muted-foreground">
           A simple game to test your timing and reflexes. How fast are you?
         </p>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-left">
           <Card className="bg-secondary/50">
             <CardHeader>
@@ -34,7 +34,7 @@ export default function LandingPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-             <p>The success window is tiny, and the game gets faster with every successful tap.</p>
+              <p>The success window is tiny, and the game gets faster with every successful tap.</p>
             </CardContent>
           </Card>
           <Card className="bg-secondary/50">
@@ -50,11 +50,24 @@ export default function LandingPage() {
           </Card>
         </div>
 
-        <Link href="/play" passHref>
-          <Button size="lg" className="text-xl py-8 px-12 font-bold animate-pulse">
-            Start the Game
-          </Button>
-        </Link>
+        <div className="flex flex-col items-center space-y-4">
+          <Link href="/play" passHref>
+            <Button size="lg" className="text-xl py-8 px-12 font-bold animate-pulse">
+              Start the Game
+            </Button>
+          </Link>
+          <Link
+            href="https://form.jotform.com/devluzofficial/reflextap-feedback"
+            target="_blank"
+            rel="noopener noreferrer"
+            passHref
+          >
+            <Button variant="ghost" className="text-muted-foreground">
+              <MessageSquareQuote className="mr-2 h-4 w-4" />
+              Give Feedback
+            </Button>
+          </Link>
+        </div>
       </div>
     </main>
   );
