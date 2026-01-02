@@ -65,6 +65,7 @@ export default function GameContainer() {
   const [isMuted, setIsMuted] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [isNewBestScore, setIsNewBestScore] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
   const { playSuccess, playFailure } = useSound();
@@ -128,6 +129,7 @@ export default function GameContainer() {
       
       setGameState('failure');
       setLastStreak(currentStreak);
+      setIsNewBestScore(currentStreak > bestStreak);
       
       if (!isMuted) playFailure();
       
@@ -150,7 +152,7 @@ export default function GameContainer() {
         cooldownRef.current = false;
       }, 300);
     },
-    [isMuted, playFailure, currentStreak, gameState]
+    [isMuted, playFailure, currentStreak, gameState, bestStreak]
   );
 
   /**
@@ -159,6 +161,7 @@ export default function GameContainer() {
   const startGame = useCallback(() => {
     setFeedback(null);
     setGameState('waiting');
+    setIsNewBestScore(false);
 
     const { MIN_WAIT_MS, MAX_WAIT_MS } = DIFFICULTY_SETTINGS[difficulty];
     
@@ -359,6 +362,7 @@ export default function GameContainer() {
               feedback={feedback}
               score={lastStreak}
               bestScore={bestStreak}
+              isNewBestScore={isNewBestScore}
               onRestart={handleRestart}
             />
           ) : (
