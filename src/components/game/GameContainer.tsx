@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { generateNearMissFeedback } from '@/ai/flows/near-miss-feedback';
 import { useSound } from '@/hooks/use-sound';
 import { cn } from '@/lib/utils';
-import { useToast } from '@/hooks/use-toast';
 
 import ScoreDisplay from './ScoreDisplay';
 import SoundToggle from './SoundToggle';
@@ -69,7 +68,6 @@ export default function GameContainer() {
   const [isMounted, setIsMounted] = useState(false);
 
   const { playSuccess, playFailure } = useSound();
-  const { toast } = useToast();
 
   // Ref to hold the timestamp when the game will be ready, to check for early taps.
   const timingRef = useRef<{ readyTimestamp: number | null }>({ readyTimestamp: null });
@@ -190,10 +188,6 @@ export default function GameContainer() {
       if (isMounted) {
         localStorage.setItem('bestStreak', newStreak.toString());
       }
-      toast({
-        title: 'New Best Score!',
-        description: `You set a new record: ${newStreak} taps!`,
-      });
     }
 
     if (!isMuted) playSuccess();
@@ -208,7 +202,7 @@ export default function GameContainer() {
     setTimeout(() => {
       cooldownRef.current = false;
     }, 150);
-  }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame, toast]);
+  }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
 
 
   /**
