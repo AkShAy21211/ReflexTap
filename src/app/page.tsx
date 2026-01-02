@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Target, Zap, Award } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Award, Target, Zap } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LandingPage() {
@@ -11,7 +11,7 @@ export default function LandingPage() {
           Welcome to ReflexTap!
         </h1>
         <p className="text-lg sm:text-xl text-muted-foreground">
-          The ultimate test of your reflexes and timing. Think you're fast? Prove it.
+          A simple game to test your timing and reflexes. How fast are you?
         </p>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-left">
@@ -23,7 +23,7 @@ export default function LandingPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Wait for the circle to turn gold, then tap as fast as you can. Don't tap too early!</p>
+              <p>Tap the circle at the exact moment it turns gold. Don't tap too early!</p>
             </CardContent>
           </Card>
           <Card className="bg-secondary/50">
@@ -34,7 +34,7 @@ export default function LandingPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-             <p>The waiting time is random. The success window is tiny. Each success starts the next round faster.</p>
+             <p>The success window is tiny, and the game gets faster with every successful tap.</p>
             </CardContent>
           </Card>
           <Card className="bg-secondary/50">
@@ -45,7 +45,7 @@ export default function LandingPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Build your streak and beat your best score. How long can you last under pressure?</p>
+              <p>Build your streak by chaining successful taps. Beat your best score under pressure.</p>
             </CardContent>
           </Card>
         </div>
