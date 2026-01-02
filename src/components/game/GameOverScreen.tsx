@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AdPlaceholder from '../AdPlaceholder';
 import ReactConfetti from 'react-confetti';
 import { useState, useEffect } from 'react';
+import { Badge } from '../ui/badge';
 
 type GameOverScreenProps = {
   /** AI-generated feedback for near-misses, or null. */
@@ -67,12 +68,17 @@ export default function GameOverScreen({ feedback, score, bestScore, isNewBestSc
       <Card className="w-full max-w-sm text-center animate-in fade-in zoom-in-95 animate-shake border-destructive/50 bg-card/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-5xl font-bold tracking-tighter">
-            {isNewBestScore ? 'New Best!' : 'Game Over'}
+            Game Over
           </CardTitle>
           <CardDescription>
-            {isNewBestScore
-              ? `You set a new high score of ${score}!`
-              : `Your final score was ${score}.`}
+            {isNewBestScore ? (
+              <span className="flex flex-col items-center gap-2">
+                <Badge variant="default" className="text-base bg-accent text-accent-foreground animate-pulse">New Best Score!</Badge>
+                <span>You set a new high score of {score}!</span>
+              </span>
+            ) : (
+              `Your final score was ${score}.`
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
