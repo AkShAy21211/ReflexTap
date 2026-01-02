@@ -126,10 +126,18 @@ export default function GameContainer() {
       if (gameState === 'failure') return; // Prevent multiple failure calls
       
       timingRef.current.readyTimestamp = null;
-      
       setGameState('failure');
       setLastStreak(currentStreak);
-      setIsNewBestScore(currentStreak > bestStreak);
+
+      const newBest = currentStreak > bestStreak;
+      setIsNewBestScore(newBest);
+
+      if (newBest) {
+        setBestStreak(currentStreak);
+        if (isMounted) {
+          localStorage.setItem('bestStreak', currentStreak.toString());
+        }
+      }
       
       if (!isMuted) playFailure();
       
@@ -152,7 +160,7 @@ export default function GameContainer() {
         cooldownRef.current = false;
       }, 300);
     },
-    [isMuted, playFailure, currentStreak, gameState, bestStreak]
+    [isMuted, playFailure, currentStreak, gameState, bestStreak, isMounted]
   );
 
   /**
@@ -182,16 +190,8 @@ export default function GameContainer() {
    */
   const handleSuccess = useCallback(() => {
     timingRef.current.readyTimestamp = null;
-
-    const newStreak = currentStreak + 1;
-    setCurrentStreak(newStreak);
-
-    if (newStreak > bestStreak) {
-      setBestStreak(newStreak);
-      if (isMounted) {
-        localStorage.setItem('bestStreak', newStreak.toString());
-      }
-    }
+    
+    setCurrentStreak(prev => prev + 1);
 
     if (!isMuted) playSuccess();
     
@@ -205,7 +205,7 @@ export default function GameContainer() {
     setTimeout(() => {
       cooldownRef.current = false;
     }, 150);
-  }, [currentStreak, bestStreak, isMuted, playSuccess, isMounted, startGame]);
+  }, [isMuted, playSuccess, startGame]);
 
 
   /**
