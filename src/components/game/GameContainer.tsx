@@ -392,8 +392,8 @@ export default function GameContainer() {
 }
 
 // A helper function to get the text for the button based on the game state
-function getButtonText(gameState: GameState) {
-  switch (gameState) {
+function getButtonText(GameState: GameState) {
+  switch (GameState) {
     case 'idle':
       return 'START';
     case 'failure':
