@@ -8,13 +8,13 @@ import AnalyticsProvider from '@/components/AnalyticsProvider';
 export const metadata: Metadata = {
   metadataBase: new URL('https://reflextap.devluz.com'),
   title: {
-    default: 'ReflexTap - A Fun and Addictive Reflex Game',
+    default: 'ReflexTap - Test Your Reaction Time & Reflex Speed',
     template: `%s | ReflexTap`,
   },
-  description: 'Test your timing and concentration with ReflexTap, a simple, engaging, and fun reflex-based game. How long can you keep your streak alive?',
+  description: 'How fast are your reflexes? Test your reaction time with ReflexTap, a simple and addictive online game. Tap at the perfect moment to build your streak and beat your high score.',
   openGraph: {
-    title: 'ReflexTap - A Fun and Addictive Reflex Game',
-    description: 'Test your timing and reflexes in this simple and addictive web game.',
+    title: 'ReflexTap - Test Your Reaction Time & Reflex Speed',
+    description: 'A simple, addictive, and fun reflex game to test your timing and concentration.',
     url: 'https://reflextap.devluz.com',
     siteName: 'ReflexTap',
     images: [
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: '/og-image.png', 
         width: 1200,
         height: 630,
-        alt: 'ReflexTap Game Interface',
+        alt: 'ReflexTap Online Reflex Game',
       },
     ],
     locale: 'en_US',
