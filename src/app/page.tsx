@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Award, MessageSquareQuote, Mouse, Smartphone, Target, Zap } from 'lucide-react';
+import { Award, MessageSquareQuote, Target, Zap } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LandingPage() {
@@ -33,7 +33,7 @@ export default function LandingPage() {
         name: 'What is ReflexTap?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'ReflexTap is a simple, addictive online reflex game designed to test your timing and reaction speed. The goal is to tap a circle the moment it changes color, building a streak for each successful tap.',
+          text: 'ReflexTap is a simple, engaging online reflex game designed to test your timing and reaction speed. The goal is to tap a circle the moment it changes color, building a streak for each successful tap.',
         },
       },
       {
@@ -142,7 +142,7 @@ export default function LandingPage() {
           <div className="space-y-2 text-muted-foreground">
               <div>
                 <h4 className="font-semibold text-foreground">What is ReflexTap?</h4>
-                <p>ReflexTap is a simple, addictive online reflex game designed to test your timing and reaction speed. The goal is to tap a circle the moment it changes color, building a streak for each successful tap.</p>
+                <p>ReflexTap is a simple, engaging online reflex game designed to test your timing and reaction speed. The goal is to tap a circle the moment it changes color, building a streak for each successful tap.</p>
               </div>
               <div>
                 <h4 className="font-semibold text-foreground">How do you play?</h4>

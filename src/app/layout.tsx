@@ -11,10 +11,10 @@ export const metadata: Metadata = {
     default: 'ReflexTap - Test Your Reaction Time & Reflex Speed',
     template: `%s | ReflexTap`,
   },
-  description: 'How fast are your reflexes? Test your reaction time with ReflexTap, a simple and addictive online game. Tap at the perfect moment to build your streak and beat your high score.',
+  description: 'How fast are your reflexes? Test your reaction time with ReflexTap, a simple and fun online game. Tap at the perfect moment to build your streak and beat your high score.',
   openGraph: {
     title: 'ReflexTap - Test Your Reaction Time & Reflex Speed',
-    description: 'A simple, addictive, and fun reflex game to test your timing and concentration.',
+    description: 'A simple, engaging, and fun reflex game to test your timing and concentration.',
     url: 'https://reflextap.devluz.com',
     siteName: 'ReflexTap',
     images: [
