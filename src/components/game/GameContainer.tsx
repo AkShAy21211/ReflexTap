@@ -32,16 +32,19 @@ const DIFFICULTY_SETTINGS: Record<
   medium: {
     MIN_WAIT_MS: 1000,
     MAX_WAIT_MS: 3000,
-    SUCCESS_WINDOW_MS: 400,
-    NEAR_MISS_WINDOW_MS: 450,
+    SUCCESS_WINDOW_MS: 420,
+    NEAR_MISS_WINDOW_MS: 480,
   },
   hard: {
     MIN_WAIT_MS: 500,
     MAX_WAIT_MS: 2000,
-    SUCCESS_WINDOW_MS: 350,
-    NEAR_MISS_WINDOW_MS: 400,
+    SUCCESS_WINDOW_MS: 380,
+    NEAR_MISS_WINDOW_MS: 420,
   },
 };
+
+const FORGIVING_ROUNDS = 3;
+const FORGIVING_SUCCESS_WINDOW_MS = 600;
 
 /**
  * Represents the different states of the game logic.
@@ -130,9 +133,8 @@ export default function GameContainer() {
       setLastStreak(currentStreak);
 
       const newBest = currentStreak > bestStreak;
-      setIsNewBestScore(newBest);
-
       if (newBest) {
+        setIsNewBestScore(true);
         setBestStreak(currentStreak);
         if (isMounted) {
           localStorage.setItem('bestStreak', currentStreak.toString());
@@ -222,6 +224,13 @@ export default function GameContainer() {
     }, 50);
   };
 
+  const getSuccessWindow = () => {
+    return currentStreak < FORGIVING_ROUNDS
+      ? FORGIVING_SUCCESS_WINDOW_MS
+      : DIFFICULTY_SETTINGS[difficulty].SUCCESS_WINDOW_MS;
+  };
+
+
   /**
    * The main interaction handler for the game, triggered by tapping the central element.
    * The logic depends on the current gameState.
@@ -232,7 +241,8 @@ export default function GameContainer() {
     
     const now = Date.now();
     const { readyTimestamp } = timingRef.current;
-    const { SUCCESS_WINDOW_MS, NEAR_MISS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
+    const { NEAR_MISS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
+    const successWindow = getSuccessWindow();
 
     switch (gameState) {
       case 'idle':
@@ -250,7 +260,7 @@ export default function GameContainer() {
         const timeUntilReady = readyTimestamp - now;
 
         // Tap is within the success window (from the start of the window until its end)
-        if (now >= readyTimestamp && now <= readyTimestamp + SUCCESS_WINDOW_MS) {
+        if (now >= readyTimestamp && now <= readyTimestamp + successWindow) {
           handleSuccess();
         } 
         // Tap was too early, but let's check if it was a "near miss"
@@ -274,16 +284,16 @@ export default function GameContainer() {
     if (gameState !== 'waiting' && gameState !== 'ready') return;
 
     let animationFrameId: number;
+    const successWindow = getSuccessWindow();
 
     const gameLoop = () => {
       const now = Date.now();
       const { readyTimestamp } = timingRef.current;
 
       if (readyTimestamp !== null) {
-        const { SUCCESS_WINDOW_MS } = DIFFICULTY_SETTINGS[difficulty];
         
         // We are past the time limit to tap
-        if (now > readyTimestamp + SUCCESS_WINDOW_MS) {
+        if (now > readyTimestamp + successWindow) {
           handleFailure(null);
           return; // Stop the loop
         }
@@ -306,7 +316,7 @@ export default function GameContainer() {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [gameState, difficulty, handleFailure]);
+  }, [gameState, difficulty, handleFailure, getSuccessWindow]);
 
   const getStreakTier = (): StreakTier => {
     if (gameState !== 'waiting' && gameState !== 'ready') return 'none';
@@ -370,6 +380,7 @@ export default function GameContainer() {
               gameState={derivedGameState}
               onClick={handleTap}
               streak={currentStreak}
+              successWindowMs={getSuccessWindow()}
             >
               {getButtonText(derivedGameState)}
             </InteractiveElement>
@@ -404,3 +415,5 @@ function getButtonText(GameState: GameState) {
       return '...';
   }
 }
+
+    

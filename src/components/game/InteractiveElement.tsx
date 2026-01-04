@@ -9,7 +9,7 @@ const elementVariants = cva(
     variants: {
       gameState: {
         idle: "bg-secondary hover:bg-secondary/80 cursor-pointer",
-        waiting: "bg-secondary cursor-pointer", // Pulse animation is now handled via style prop
+        waiting: "bg-secondary cursor-pointer", // Pulse animation is handled by style prop
         ready: "bg-accent scale-110 shadow-accent/50 shadow-2xl cursor-pointer",
         failure: "bg-destructive/50 cursor-pointer",
       },
@@ -23,30 +23,49 @@ const elementVariants = cva(
 interface InteractiveElementProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof elementVariants> {
   gameState: 'idle' | 'waiting' | 'ready' | 'failure';
   streak?: number;
+  successWindowMs?: number;
   children: React.ReactNode;
 }
 
-export default function InteractiveElement({ gameState, className, children, streak = 0, ...props }: InteractiveElementProps) {  
+export default function InteractiveElement({ gameState, className, children, streak = 0, successWindowMs = 400, ...props }: InteractiveElementProps) {  
   // --- Engaging Element: Dynamic Pulse ---
-  // Calculate animation properties based on streak.
-  // The pulse gets faster as the streak increases.
-  const animationDuration = Math.max(0.4, 2 - streak * 0.075); // Speed up, but don't go below 0.4s
-  const shouldAnimate = gameState === 'waiting' && streak > 0;
+  // The background pulse gets faster as the streak increases.
+  const bgPulseAnimationDuration = Math.max(0.4, 2 - streak * 0.075);
+  const shouldAnimateBg = gameState === 'waiting' && streak > 0;
 
-  const animationStyle = shouldAnimate
+  const bgAnimationStyle = shouldAnimateBg
   ? {
-      animation: `pulse ${animationDuration}s cubic-bezier(0.4, 0, 0.6, 1) infinite`,
+      animation: `pulse ${bgPulseAnimationDuration}s cubic-bezier(0.4, 0, 0.6, 1) infinite`,
     }
   : {};
+
+  // --- Visible Timing Window ---
+  // A ring appears and shrinks to show the success window.
+  const timingRingAnimation = gameState === 'ready'
+  ? {
+      animation: `shrink-out ${successWindowMs / 1000}s linear forwards`,
+    }
+  : {
+    opacity: 0, // Hide it otherwise
+  };
 
   return (
     <button 
       className={cn(elementVariants({ gameState }), "font-bold tracking-widest", className)} 
-      style={animationStyle}
+      style={bgAnimationStyle}
       {...props}>
-      <span className="text-3xl font-bold text-center text-primary">
+        
+      {/* Visible Timing Window Indicator */}
+      <div 
+        className="absolute inset-[-10px] rounded-full border-4 border-accent"
+        style={timingRingAnimation}
+      />
+      
+      <span className="z-10 text-3xl font-bold text-center text-primary">
         {children}
       </span>
     </button>
   );
 }
+
+    
