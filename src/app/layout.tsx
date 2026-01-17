@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     siteName: 'ReflexTap',
     images: [
       {
-        url: '/og-image.png', 
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'ReflexTap Online Reflex Game',
@@ -62,14 +62,12 @@ export default function RootLayout({
     >
       <head>
         <meta name="theme-color" content="#8A2BE2" />
-        <meta name="google-site-verification" content="4J_mpmGpQ3XDYazr86z886TDQ2zEVsuf8Owv8bQAI54" />
         <link rel="shortcut icon" href="/favicon.svg" sizes="any" />
-        <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml"/>
+        <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q3JQRJS7RB"></script>
 
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4305747099335984"
-     crossOrigin="anonymous"></script>
 
       </head>
 
